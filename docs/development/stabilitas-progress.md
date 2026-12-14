@@ -3,7 +3,8 @@
 **Iteration:** 2 — behavioral integrity and generational continuity  
 **Branch:** `stabilitas-iteration-2`  
 **Starting revision:** `ca25954` (engineering checkpoint from “phase III” on `main`)  
-**Working revision:** run `git rev-parse HEAD` after commits below
+**Ending revision:** `d20c1619adf00781dc56e7ffa1aa6b50a171484e`  
+**PR / remote CI:** https://github.com/sempervent/anthropos/pull/1 — workflow run https://github.com/sempervent/anthropos/actions/runs/49201403271 (**success**)
 
 ## Objectives (iteration 2)
 
