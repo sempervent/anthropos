@@ -12,10 +12,17 @@ type Props = {
   snapshot: Snapshot | null
   selectedId: number | null
   onSelect: (id: number | null) => void
-  layer: 'terrain' | 'food' | 'fuel' | 'density'
+  layer: 'terrain' | 'food' | 'fuel' | 'density' | 'reproduction' | 'lineage'
+  highlightBirthCoords?: { x: number; y: number }[]
 }
 
-export function WorldCanvas({ snapshot, selectedId, onSelect, layer }: Props) {
+export function WorldCanvas({
+  snapshot,
+  selectedId,
+  onSelect,
+  layer,
+  highlightBirthCoords = [],
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [view, setView] = useState({ scale: 8, offsetX: 20, offsetY: 20 })
   const dragging = useRef(false)
@@ -52,6 +59,14 @@ export function WorldCanvas({ snapshot, selectedId, onSelect, layer }: Props) {
         } else if (layer === 'density') {
           const t = density[y][x] / maxDensity
           color = `rgba(90, 160, 220, ${t})`
+        } else if (layer === 'reproduction') {
+          const birth = highlightBirthCoords.some((b) => b.x === x && b.y === y)
+          color = birth ? 'rgba(230, 90, 150, 0.85)' : color
+        } else if (layer === 'lineage') {
+          const hasYoung = snapshot.agents.some(
+            (a) => a.alive && a.x === x && a.y === y && a.generation > 0,
+          )
+          color = hasYoung ? 'rgba(200, 140, 255, 0.45)' : color
         }
         ctx.fillStyle = color
         ctx.fillRect(px, py, scale - 1, scale - 1)
@@ -63,11 +78,15 @@ export function WorldCanvas({ snapshot, selectedId, onSelect, layer }: Props) {
       const cx = offsetX + agent.x * scale + scale / 2
       const cy = offsetY + agent.y * scale + scale / 2
       ctx.beginPath()
-      ctx.fillStyle = agent.id === selectedId ? '#e8b86a' : '#6fcf97'
+      if (layer === 'reproduction' && agent.current_action === 'reproduce') {
+        ctx.fillStyle = '#f472b6'
+      } else {
+        ctx.fillStyle = agent.id === selectedId ? '#e8b86a' : '#6fcf97'
+      }
       ctx.arc(cx, cy, Math.max(2, scale / 3), 0, Math.PI * 2)
       ctx.fill()
     }
-  }, [snapshot, selectedId, layer, view])
+  }, [snapshot, selectedId, layer, view, highlightBirthCoords])
 
   const handlePointer = (clientX: number, clientY: number) => {
     if (!snapshot || !canvasRef.current) return

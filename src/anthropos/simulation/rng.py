@@ -29,4 +29,4 @@ class SimulationRNG:
     def shuffle_agent_ids(self, agent_ids: list[int]) -> list[int]:
         order = np.array(agent_ids, dtype=np.int64)
         self.scheduling.shuffle(order)
-        return order.tolist()
+        return [int(x) for x in order.tolist()]

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -12,7 +11,6 @@ from anthropos.models.societas import (
     CommunityConfig,
     CooperationConfig,
     ExportConfig,
-    ExportDetailLevel,
     KnowledgeConfig,
     LearningConfig,
     MechanismSwitches,
@@ -20,6 +18,7 @@ from anthropos.models.societas import (
     SocialConfig,
     mechanisms_for_ruleset,
 )
+from anthropos.models.vita import VitaDemographyConfig, apply_demography_preset
 
 
 class TerrainType(StrEnum):
@@ -156,6 +155,7 @@ class SimulationConfig(BaseModel):
 
     schema_version: str = Field(default=SIMULATION_SCHEMA_VERSION)
     model_ruleset: ModelRuleset = Field(default=ModelRuleset.PHASE2)
+    demography: VitaDemographyConfig = Field(default_factory=VitaDemographyConfig)
     mechanisms: MechanismSwitches = Field(default_factory=MechanismSwitches)
     world: WorldConfig = Field(default_factory=WorldConfig)
     agents: AgentConfig = Field(default_factory=AgentConfig)
@@ -172,6 +172,9 @@ class SimulationConfig(BaseModel):
     def apply_ruleset_switches(self) -> SimulationConfig:
         if self.model_ruleset == ModelRuleset.PHASE1_LEGACY:
             self.mechanisms = mechanisms_for_ruleset(ModelRuleset.PHASE1_LEGACY)
+        if self.model_ruleset == ModelRuleset.PHASE2_VITA:
+            if self.demography.preset is not None:
+                self.demography = apply_demography_preset(self.demography, self.demography.preset)
         return self
 
     def clamp_for_api(self, limits: APIConstraints | None = None) -> SimulationConfig:

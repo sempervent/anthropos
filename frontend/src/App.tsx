@@ -30,7 +30,10 @@ export default function App() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [layer, setLayer] = useState<'terrain' | 'food' | 'fuel' | 'density'>('terrain')
+  const [layer, setLayer] = useState<
+    'terrain' | 'food' | 'fuel' | 'density' | 'reproduction' | 'lineage'
+  >('terrain')
+  const [followSelection, setFollowSelection] = useState(false)
 
   useEffect(() => {
     fetchScenarios().then(setScenarios).catch((e) => setError(String(e)))
@@ -49,8 +52,27 @@ export default function App() {
 
   const selectedAgent: AgentSnap | null = useMemo(() => {
     if (!currentSnapshot || selectedId === null) return null
-    return currentSnapshot.agents.find((a) => a.id === selectedId) ?? null
-  }, [currentSnapshot, selectedId])
+    const live = currentSnapshot.agents.find((a) => a.id === selectedId && a.alive)
+    if (live) return live
+    const last = [...snapshots]
+      .reverse()
+      .flatMap((s) => s.agents)
+      .find((a) => a.id === selectedId)
+    return last ?? null
+  }, [currentSnapshot, selectedId, snapshots])
+
+  const birthHighlights = useMemo(() => {
+    return events
+      .filter((e) => e.type === 'birth' && e.tick <= playbackTick && e.x !== null && e.y !== null)
+      .slice(-40)
+      .map((e) => ({ x: e.x as number, y: e.y as number }))
+  }, [events, playbackTick])
+
+  const demographics = (result?.deterministic.metrics as { demographics?: Record<string, unknown> })
+    ?.demographics
+  const naturalHistory =
+    (result?.deterministic as { natural_history?: { text: string; tick: number }[] }).natural_history ??
+    []
 
   const ticks = metrics.map((m) => m.tick)
 
@@ -191,8 +213,16 @@ export default function App() {
 
         <main>
           <Space className="viewport-header">
+            <label className="checkbox follow">
+              <input
+                type="checkbox"
+                checked={followSelection}
+                onChange={(e) => setFollowSelection(e.target.checked)}
+              />
+              Follow selected individual
+            </label>
             <div className="layers">
-              {(['terrain', 'food', 'fuel', 'density'] as const).map((l) => (
+              {(['terrain', 'food', 'fuel', 'density', 'reproduction', 'lineage'] as const).map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -223,6 +253,7 @@ export default function App() {
             selectedId={selectedId}
             onSelect={setSelectedId}
             layer={layer}
+            highlightBirthCoords={birthHighlights}
           />
           <p className="muted footnote">
             Playback samples every {snapshotInterval} simulation tick(s); unsampled intervals are not reconstructed.
@@ -285,6 +316,23 @@ export default function App() {
               { label: 'fuel', color: '#c9a882', values: metrics.map((m) => m.gini_fuel_holdings) },
             ]}
           />
+          {demographics && (
+            <dl className="demographic-strip">
+              <dt>Reproduction attempts</dt>
+              <dd>{String(demographics.reproduction_attempts ?? '—')}</dd>
+              <dt>Successes</dt>
+              <dd>{String(demographics.reproduction_successes ?? '—')}</dd>
+              <dt>Max generation</dt>
+              <dd>{String(demographics.max_generation_observed ?? '—')}</dd>
+            </dl>
+          )}
+          <h3>Natural history</h3>
+          <ul className="event-list compact">
+            {naturalHistory.length === 0 && <li className="muted">No narrative entries in this export.</li>}
+            {naturalHistory.slice(-8).reverse().map((row, i) => (
+              <li key={`${row.tick}-${i}`}>{row.text}</li>
+            ))}
+          </ul>
           <h3>Event feed (tick ≤ {playbackTick})</h3>
           <ul className="event-list compact">
             {events

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from anthropos.models.config import AgentConfig, CooperationConfig
+from collections.abc import Callable
+
+from anthropos.models.config import AgentConfig
+from anthropos.models.societas import CooperationConfig
 from anthropos.simulation.agents import Agent
 from anthropos.simulation.events import EventLog, EventType
 from anthropos.simulation.world import World
@@ -27,7 +30,7 @@ class CooperationEngine:
         agents: dict[int, Agent],
         world: World,
         bonus: float,
-        accept,
+        accept: Callable[[Agent, Agent], bool],
     ) -> bool:
         if not self.coop_cfg.enabled:
             return False

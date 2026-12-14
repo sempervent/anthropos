@@ -16,7 +16,6 @@ jobs:
       - run: uv sync --extra dev
       - run: uv run ruff check src tests
       - run: uv run mypy src/anthropos
-        continue-on-error: true
       - run: uv run pytest -q
 
   frontend:

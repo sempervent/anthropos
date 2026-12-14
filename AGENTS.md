@@ -33,3 +33,11 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Schema `2.0.0`; use `model_ruleset: phase1_legacy` for mechanism-off comparisons.
 - Prefer `ExportDetailLevel.SUMMARY` for batch campaigns.
 - Run `uv run python scripts/phase2_campaign.py` and `scripts/demographic_investigation.py`.
+
+## Phase II-B (VITA)
+
+- Demographic presets live in `anthropos.models.vita`; use `model_ruleset: phase2_vita` with `demography.preset`.
+- Reproduction funnel metrics: `metrics.reproduction_pipeline` in experiment exports.
+- Experiment plans: `uv run anthropos plan --plan experiments/plans/vita-exp-a.json`.
+- Representative campaign: `uv run python scripts/vita_campaign.py`.
+- See `docs/vita.md` for drive equations, legacy compatibility, and campaign methodology.

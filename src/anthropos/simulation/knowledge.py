@@ -5,8 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from anthropos.models.config import KnowledgeConfig
-
+from anthropos.models.societas import KnowledgeConfig
 
 SourceKind = Literal["observed", "received"]
 

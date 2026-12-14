@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from anthropos.models.config import AgentConfig, InteractionConfig
@@ -89,7 +90,7 @@ class InteractionEngine:
         agents: dict[int, Agent],
         offer_food: int,
         want_fuel: int,
-        evaluate_partner_accept,
+        evaluate_partner_accept: Callable[[Agent, Agent, int, int], bool],
     ) -> bool:
         if not self.inter_cfg.exchange_enabled:
             return False
@@ -185,6 +186,8 @@ class InteractionEngine:
         living_count: int,
         demographics: DemographicsCollector,
         genetic_inheritance: bool,
+        min_food_margin: int = 1,
+        partner_accepts: Callable[[Agent, Agent], bool] | None = None,
     ) -> Agent | None:
         parent_b = agents.get(parent_b_id)
         if parent_b is None:
@@ -219,17 +222,29 @@ class InteractionEngine:
                 {"living": living_count, "cap": self.agent_cfg.max_population},
             )
             return None
-        if parent_a.food < self.agent_cfg.reproduction_food_cost + 1:
+        food_need = self.agent_cfg.reproduction_food_cost + min_food_margin
+        if parent_a.food < food_need:
             demographics.note_reproduction_failure(RejectionReason.LOW_FOOD)
             return None
         if parent_a.fuel < self.agent_cfg.reproduction_fuel_cost:
             demographics.note_reproduction_failure(RejectionReason.LOW_FUEL)
             return None
-        if parent_b.food < self.agent_cfg.reproduction_food_cost + 1:
+        if parent_b.food < food_need:
             demographics.note_reproduction_failure(RejectionReason.LOW_FOOD)
             return None
         if parent_b.fuel < self.agent_cfg.reproduction_fuel_cost:
             demographics.note_reproduction_failure(RejectionReason.LOW_FUEL)
+            return None
+        if partner_accepts is not None and not partner_accepts(parent_b, parent_a):
+            demographics.note_reproduction_failure(RejectionReason.PARTNER_INELIGIBLE)
+            self.events.emit(
+                tick,
+                EventType.REPRODUCTION_REJECTED,
+                [parent_a.id, parent_b.id],
+                parent_a.x,
+                parent_a.y,
+                {"reason": "partner_declined"},
+            )
             return None
         if parent_a.energy < self.agent_cfg.reproduction_energy_threshold:
             demographics.note_reproduction_failure(RejectionReason.LOW_ENERGY)
@@ -285,6 +300,8 @@ class InteractionEngine:
             last_reproduction_tick=tick,
         )
         demographics.note_reproduction_success(gen)
+        parent_a.offspring_count += 1
+        parent_b.offspring_count += 1
         self.events.emit(
             tick,
             EventType.BIRTH,

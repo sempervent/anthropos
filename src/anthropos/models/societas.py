@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 class ModelRuleset(StrEnum):
     PHASE1_LEGACY = "phase1_legacy"
     PHASE2 = "phase2"
+    PHASE2_VITA = "phase2_vita"
 
 
 class ExportDetailLevel(StrEnum):

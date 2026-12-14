@@ -1,0 +1,32 @@
+{
+  "plan_id": "vita-exp-a-mechanism-isolation",
+  "schema_version": "2.0.0",
+  "base_scenario": "baseline",
+  "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+  "tick_limits": [500],
+  "export_detail": "summary",
+  "output_dir": "experiments/vita-exp-a",
+  "resume": true,
+  "variants": [
+    {
+      "name": "societas_legacy",
+      "demography_preset": "legacy_demography",
+      "model_ruleset": "phase2"
+    },
+    {
+      "name": "drive_only",
+      "demography_preset": "reproductive_drive",
+      "model_ruleset": "phase2_vita"
+    },
+    {
+      "name": "partner_seeking_only",
+      "demography_preset": "partner_seeking",
+      "model_ruleset": "phase2_vita"
+    },
+    {
+      "name": "drive_and_seeking",
+      "demography_preset": "extended_reproductive_window",
+      "model_ruleset": "phase2_vita"
+    }
+  ]
+}

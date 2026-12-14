@@ -27,7 +27,63 @@
       "descendant_deaths": 0,
       "mean_partners_nearby_when_repro_considered": 0.0,
       "food_acquired": 3337,
-      "food_consumed": 3991
+      "food_consumed": 3991,
+      "population_cap_events": 0,
+      "provisioning_food_total": 0,
+      "provisioning_fuel_total": 0,
+      "juvenile_deaths": 0,
+      "max_generation_observed": 0,
+      "population_by_stage": {
+        "adult": 19890,
+        "juvenile": 110
+      }
+    },
+    "reproduction_pipeline": {
+      "stages": {
+        "living_agent_samples": 20000,
+        "alive": 20000,
+        "reproductive_age": 19890,
+        "physiological_ok": 5466,
+        "resource_ok": 652,
+        "cooldown_ok": 652,
+        "partner_in_perception": 8204,
+        "partner_in_interaction_range": 8204,
+        "partner_mutually_eligible": 51,
+        "candidate_generated": 51,
+        "candidate_scored": 51,
+        "candidate_won": 0,
+        "partner_accepted": 0,
+        "birth_site_ok": 0,
+        "succeeded": 0
+      },
+      "funnel_rates": {
+        "reproductive_age_rate": 0.9945,
+        "physiological_rate": 0.274811,
+        "resource_rate": 0.119283,
+        "mutual_partner_rate": 0.006216,
+        "candidate_win_rate": 0.0,
+        "success_rate": 0.0
+      },
+      "utility_distributions": {
+        "reproduce": {
+          "count": 51,
+          "mean": 1.0771,
+          "median": 1.087
+        },
+        "winner": {
+          "count": 20000,
+          "mean": 11.0691,
+          "median": 9.9241
+        },
+        "reproduce_when_lost": {
+          "count": 51,
+          "mean": 1.1195,
+          "median": 1.1235
+        }
+      },
+      "ticks_fully_eligible_no_partner": 100,
+      "mean_eligibility_ticks": 54.15,
+      "mean_opportunity_ticks": 4.64
     }
   },
   {
@@ -66,7 +122,63 @@
       "descendant_deaths": 0,
       "mean_partners_nearby_when_repro_considered": 0.0,
       "food_acquired": 10019,
-      "food_consumed": 10929
+      "food_consumed": 10929,
+      "population_cap_events": 0,
+      "provisioning_food_total": 0,
+      "provisioning_fuel_total": 0,
+      "juvenile_deaths": 0,
+      "max_generation_observed": 0,
+      "population_by_stage": {
+        "adult": 47359,
+        "juvenile": 110
+      }
+    },
+    "reproduction_pipeline": {
+      "stages": {
+        "living_agent_samples": 47469,
+        "alive": 47469,
+        "reproductive_age": 47359,
+        "physiological_ok": 5681,
+        "resource_ok": 867,
+        "cooldown_ok": 867,
+        "partner_in_perception": 18755,
+        "partner_in_interaction_range": 18755,
+        "partner_mutually_eligible": 51,
+        "candidate_generated": 51,
+        "candidate_scored": 51,
+        "candidate_won": 0,
+        "partner_accepted": 0,
+        "birth_site_ok": 0,
+        "succeeded": 0
+      },
+      "funnel_rates": {
+        "reproductive_age_rate": 0.997683,
+        "physiological_rate": 0.119956,
+        "resource_rate": 0.152614,
+        "mutual_partner_rate": 0.002719,
+        "candidate_win_rate": 0.0,
+        "success_rate": 0.0
+      },
+      "utility_distributions": {
+        "reproduce": {
+          "count": 51,
+          "mean": 1.0771,
+          "median": 1.087
+        },
+        "winner": {
+          "count": 47469,
+          "mean": 11.1674,
+          "median": 9.9492
+        },
+        "reproduce_when_lost": {
+          "count": 51,
+          "mean": 1.1195,
+          "median": 1.1235
+        }
+      },
+      "ticks_fully_eligible_no_partner": 100,
+      "mean_eligibility_ticks": 56.3,
+      "mean_opportunity_ticks": 4.64
     }
   },
   {
@@ -105,7 +217,63 @@
       "descendant_deaths": 0,
       "mean_partners_nearby_when_repro_considered": 0.0,
       "food_acquired": 10649,
-      "food_consumed": 11526
+      "food_consumed": 11526,
+      "population_cap_events": 0,
+      "provisioning_food_total": 0,
+      "provisioning_fuel_total": 0,
+      "juvenile_deaths": 0,
+      "max_generation_observed": 0,
+      "population_by_stage": {
+        "adult": 50122,
+        "juvenile": 110
+      }
+    },
+    "reproduction_pipeline": {
+      "stages": {
+        "living_agent_samples": 50232,
+        "alive": 50232,
+        "reproductive_age": 50122,
+        "physiological_ok": 5681,
+        "resource_ok": 867,
+        "cooldown_ok": 867,
+        "partner_in_perception": 18957,
+        "partner_in_interaction_range": 18957,
+        "partner_mutually_eligible": 51,
+        "candidate_generated": 51,
+        "candidate_scored": 51,
+        "candidate_won": 0,
+        "partner_accepted": 0,
+        "birth_site_ok": 0,
+        "succeeded": 0
+      },
+      "funnel_rates": {
+        "reproductive_age_rate": 0.99781,
+        "physiological_rate": 0.113343,
+        "resource_rate": 0.152614,
+        "mutual_partner_rate": 0.00269,
+        "candidate_win_rate": 0.0,
+        "success_rate": 0.0
+      },
+      "utility_distributions": {
+        "reproduce": {
+          "count": 51,
+          "mean": 1.0771,
+          "median": 1.087
+        },
+        "winner": {
+          "count": 50232,
+          "mean": 11.1949,
+          "median": 10.1252
+        },
+        "reproduce_when_lost": {
+          "count": 51,
+          "mean": 1.1195,
+          "median": 1.1235
+        }
+      },
+      "ticks_fully_eligible_no_partner": 100,
+      "mean_eligibility_ticks": 56.3,
+      "mean_opportunity_ticks": 4.64
     }
   }
 ]

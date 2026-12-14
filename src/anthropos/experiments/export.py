@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from anthropos.experiments.natural_history import build_natural_history
 from anthropos.models.societas import ExportDetailLevel
 from anthropos.simulation.engine import Simulation
 
@@ -38,6 +39,14 @@ def build_deterministic_payload(
             "population": len(sim._living()),
             "world_food": sim.world.total_food_available(),
         }
+        if export_events and exp.include_events:
+            evs = [e.model_dump(mode="json") for e in sim.events.all()]
+            payload["events"] = evs
+            payload["natural_history"] = build_natural_history(
+                evs,
+                snapshot_interval=sim.config.run.snapshot_interval,
+                metrics=metrics,
+            )
         return payload
 
     snapshots = sim.snapshots
@@ -67,7 +76,13 @@ def build_deterministic_payload(
         payload["final_state"].pop("terrain", None)
 
     if export_events and exp.include_events:
-        payload["events"] = [e.model_dump(mode="json") for e in sim.events.all()]
+        evs = [e.model_dump(mode="json") for e in sim.events.all()]
+        payload["events"] = evs
+        payload["natural_history"] = build_natural_history(
+            evs,
+            snapshot_interval=sim.config.run.snapshot_interval,
+            metrics=metrics,
+        )
     else:
         payload["events"] = []
 

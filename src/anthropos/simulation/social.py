@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
-from anthropos.models.config import SocialConfig
+from anthropos.models.societas import SocialConfig
 
 
 @dataclass

@@ -26,6 +26,7 @@ def run_once(ticks: int, seed: int = 42) -> dict:
         "metrics_deaths": m.get("cumulative_deaths"),
         "death_causes": m.get("death_causes"),
         "demographics": d,
+        "reproduction_pipeline": m.get("reproduction_pipeline"),
     }
 
 

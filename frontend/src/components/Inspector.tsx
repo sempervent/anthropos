@@ -74,6 +74,46 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
           </dd>
           <dt>Action</dt>
           <dd>{agent.current_action}</dd>
+          <dt>Reproductive drive</dt>
+          <dd>
+            {agent.reproductive_drive !== undefined
+              ? agent.reproductive_drive.toFixed(3)
+              : 'Not recorded in this export detail level.'}
+          </dd>
+          <dt>Intention</dt>
+          <dd>
+            {agent.intention
+              ? `${agent.intention.kind}${agent.intention.target_agent_id ? ` → #${agent.intention.target_agent_id}` : ''}`
+              : 'Not recorded.'}
+          </dd>
+          <dt>Reproductive eligibility</dt>
+          <dd>
+            {agent.reproductive_eligibility ? (
+              <ul>
+                {Object.entries(agent.reproductive_eligibility).map(([k, v]) => (
+                  <li key={k}>
+                    {k}: {String(v)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              'Evaluated each tick when agent snapshots include detailed fields.'
+            )}
+          </dd>
+          {agent.last_decision_utilities && (
+            <>
+              <dt>Candidate utilities</dt>
+              <dd>
+                <ul>
+                  {agent.last_decision_utilities.map((c) => (
+                    <li key={c.action}>
+                      {c.action}: {c.utility}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
         </dl>
       )}
       {tab === 'dispositions' && (

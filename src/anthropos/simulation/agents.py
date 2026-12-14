@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from anthropos.simulation.intentions import AgentIntention
 from anthropos.simulation.knowledge import KnowledgeEntry
 from anthropos.simulation.learning import Skills
 from anthropos.simulation.social import Relationship
@@ -96,6 +97,11 @@ class Agent:
     memory: list[MemoryEntry] = field(default_factory=list)
     recent_actions: list[str] = field(default_factory=list)
     is_founder: bool = False
+    reproductive_drive: float = 0.0
+    intention: AgentIntention = field(default_factory=AgentIntention)
+    offspring_count: int = 0
+    last_decision_utilities: list[dict[str, float | str]] = field(default_factory=list)
+    reproductive_eligibility: dict[str, bool | str] = field(default_factory=dict)
 
     @property
     def age(self) -> int:
@@ -142,6 +148,9 @@ class Agent:
             "dispositions": self.dispositions.as_dict(),
             "is_founder": self.is_founder,
             "learned_proficiency_fraction": round(self.learned_proficiency_fraction, 4),
+            "reproductive_drive": round(self.reproductive_drive, 4),
+            "intention": self.intention.as_dict(),
+            "offspring_count": self.offspring_count,
         }
         if detailed:
             base["skills"] = self.skills.as_dict()
@@ -174,4 +183,8 @@ class Agent:
                 for k in self.knowledge
             ]
             base["activity_counts"] = dict(self.activity_counts)
+            if self.last_decision_utilities:
+                base["last_decision_utilities"] = self.last_decision_utilities
+            if self.reproductive_eligibility:
+                base["reproductive_eligibility"] = self.reproductive_eligibility
         return base

@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 
+from anthropos.experiments.plan import ExperimentPlan, run_plan
 from anthropos.experiments.runner import run_batch, run_experiment, write_experiment
 from anthropos.experiments.scenarios import list_scenarios, resolve_config
 from anthropos.models.config import SimulationConfig
@@ -55,6 +56,13 @@ def cmd_batch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_plan(args: argparse.Namespace) -> int:
+    plan = ExperimentPlan.model_validate_json(Path(args.plan).read_text())
+    summary = run_plan(plan)
+    print(json.dumps({"runs": len(summary["runs"]), "output": plan.output_dir}))
+    return 0
+
+
 def cmd_scenarios(_: argparse.Namespace) -> int:
     print(json.dumps([s.model_dump() for s in list_scenarios()], indent=2))
     return 0
@@ -82,9 +90,13 @@ def main(argv: list[str] | None = None) -> int:
     p_sc = sub.add_parser("scenarios", help="List built-in scenarios")
     p_sc.set_defaults(func=cmd_scenarios)
 
+    p_plan = sub.add_parser("plan", help="Execute a JSON experiment plan")
+    p_plan.add_argument("--plan", required=True, help="Path to experiment plan JSON")
+    p_plan.set_defaults(func=cmd_plan)
+
     args = parser.parse_args(argv)
     try:
-        return args.func(args)
+        return int(args.func(args))
     except (ValueError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

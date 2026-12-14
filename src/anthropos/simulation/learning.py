@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
-from anthropos.models.config import LearningConfig
+from anthropos.models.societas import LearningConfig
 
 
 @dataclass

@@ -33,6 +33,16 @@ export type AgentSnap = {
     confidence: number
     source: string
   }[]
+  reproductive_drive?: number
+  intention?: {
+    kind: string
+    target_agent_id: number | null
+    started_tick: number
+    expires_tick: number
+  }
+  offspring_count?: number
+  last_decision_utilities?: { action: string; utility: number }[]
+  reproductive_eligibility?: Record<string, boolean | string>
 }
 
 export type Snapshot = {

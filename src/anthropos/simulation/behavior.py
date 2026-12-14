@@ -7,6 +7,13 @@ from typing import TYPE_CHECKING, Any
 
 from anthropos.models.config import AgentConfig, InteractionConfig, SimulationConfig
 from anthropos.simulation.agents import ActionType, Agent
+from anthropos.simulation.interactions import manhattan
+from anthropos.simulation.reproduction_helpers import (
+    agent_reproduction_eligibility,
+    partner_eligible,
+    physiological_ok,
+)
+from anthropos.simulation.reproduction_pipeline import ReproductionPipelineDiagnostics
 from anthropos.simulation.world import World
 
 if TYPE_CHECKING:
@@ -42,6 +49,31 @@ class BehaviorEngine:
         self.rng = rng
         self.traces: list[DecisionRecord] = []
         self._trace_ids = set(config.run.decision_trace_agents)
+        self.pipeline: ReproductionPipelineDiagnostics | None = None
+        self.demography = config.demography
+
+    def _interaction_radius(self) -> int:
+        return max(self.inter_cfg.share_radius, self.inter_cfg.exchange_radius)
+
+    def _repro_candidate_radius(self) -> int:
+        if self.demography.legacy_reproduction_candidates:
+            return self._interaction_radius()
+        return self.demography.partner_seeking.repro_radius
+
+    def _partner_accept_reproduce(self, partner: Agent, proposer: Agent) -> bool:
+        if not self.demography.independent_partner_acceptance:
+            return True
+        d = partner.dispositions
+        util = (
+            d.sociability * 0.35
+            + d.cooperation * 0.15
+            + partner.reproductive_drive * 0.25
+            + partner.reciprocity_with(
+                proposer.id, self.inter_cfg.reciprocity_initial, self.mech.social_memory
+            )
+            * 0.2
+        )
+        return util >= self.demography.partner_accept_threshold
 
     def _local_observations(
         self, agent: Agent, world: World, tick: int, nearby_agents: list[Agent]
@@ -110,8 +142,17 @@ class BehaviorEngine:
         if agent.energy < self.agent_cfg.max_energy * 0.95:
             candidates.append(CandidateAction(ActionType.REST, rest_u))
 
+        from anthropos.simulation.vita_demography import developmental_stage
+
+        stage = developmental_stage(agent, tick, self.demography)
         cell = world.get_cell(agent.x, agent.y)
-        if cell and cell.food > 0:
+        if (
+            cell
+            and cell.food > 0
+            and not (
+                stage.value == "juvenile" and not self.demography.development.juveniles_gather
+            )
+        ):
             gather_f = 0.45 + fu * 1.5 + eu * 0.35 + (1.0 - d.resource_conservation) * 0.1
             candidates.append(CandidateAction(ActionType.GATHER_FOOD, gather_f))
 
@@ -126,8 +167,8 @@ class BehaviorEngine:
             px, py = pc["x"], pc["y"]
             if (px, py) == (agent.x, agent.y):
                 continue
-            c = world.get_cell(px, py)
-            if c is None or not c.passable:
+            ncell = world.get_cell(px, py)
+            if ncell is None or not ncell.passable:
                 continue
             resource_score = pc["food"] * (0.5 + fu) + pc["fuel"] * (0.3 + fl_u)
             dist = abs(px - agent.x) + abs(py - agent.y)
@@ -143,6 +184,15 @@ class BehaviorEngine:
                 idx = int(self.rng.behavior.integers(0, len(moves)))
                 best_move = moves[idx]
                 best_move_u = d.curiosity * 0.35 + d.risk_tolerance * 0.15
+
+        if agent.intention.is_active(tick) and agent.intention.target_xy is not None:
+            tx, ty = agent.intention.target_xy
+            dist = abs(tx - agent.x) + abs(ty - agent.y)
+            if dist > 0 and world.get_cell(tx, ty) is not None:
+                intent_u = self.demography.partner_seeking.move_priority_boost / max(dist, 1)
+                if intent_u > best_move_u:
+                    best_move_u = intent_u
+                    best_move = (tx, ty)
 
         if best_move is not None and eu < 0.85:
             candidates.append(CandidateAction(ActionType.MOVE, best_move_u, target=best_move))
@@ -192,31 +242,91 @@ class BehaviorEngine:
                         )
                     )
 
-        if can_interact:
-            eligible_partners = [
-                o
-                for o in nearby_agents
-                if o.id != agent.id
-                and o.alive
-                and tick - o.birth_tick >= self.agent_cfg.reproduction_min_age
-                and tick - o.last_reproduction_tick >= self.agent_cfg.reproduction_cooldown
-            ]
-            if (
-                eligible_partners
-                and tick - agent.birth_tick >= self.agent_cfg.reproduction_min_age
-                and tick - agent.last_reproduction_tick >= self.agent_cfg.reproduction_cooldown
-                and agent.energy >= self.agent_cfg.reproduction_energy_threshold
-            ):
-                partner = eligible_partners[0]
+        repro_radius = self.demography.partner_seeking.repro_radius
+        perceived = [
+            o
+            for o in nearby_agents
+            if o.id != agent.id
+            and manhattan(agent.x, agent.y, o.x, o.y) <= self.agent_cfg.perception_radius
+        ]
+        in_range = [
+            o
+            for o in nearby_agents
+            if o.id != agent.id
+            and manhattan(agent.x, agent.y, o.x, o.y) <= self._repro_candidate_radius()
+        ]
+        mutual = [
+            o
+            for o in in_range
+            if partner_eligible(o, agent, tick, self.agent_cfg, self.demography, repro_radius)
+            and partner_eligible(agent, o, tick, self.agent_cfg, self.demography, repro_radius)
+        ]
+
+        agent.reproductive_eligibility = agent_reproduction_eligibility(
+            agent, tick, self.agent_cfg, self.demography
+        )
+
+        if self.pipeline and self.demography.pipeline_diagnostics:
+            pipe = self.pipeline
+            elig = agent.reproductive_eligibility
+            if all(elig.get(k) is True for k in ("reproductive_age", "cooldown_ok")):
+                pipe.reproductive_age += 1
+                if elig.get("physiological_ok"):
+                    pipe.physiological_ok += 1
+                if (
+                    elig.get("physiological_ok")
+                    and elig.get("food_ok")
+                    and elig.get("fuel_ok")
+                ):
+                    pipe.resource_ok += 1
+                    pipe.cooldown_ok += 1
+            if perceived:
+                pipe.partner_in_perception += 1
+            if in_range:
+                pipe.partner_in_interaction_range += 1
+            if mutual:
+                pipe.partner_mutually_eligible += 1
+                pipe.opportunity_ticks[agent.id] += 1
+
+        if can_interact and mutual:
+            partner = mutual[0]
+            if self.demography.drive.enabled:
+                repro_u = (
+                    0.15
+                    + d.sociability * 0.2
+                    + (1.0 - fu) * 0.35
+                    + agent.energy / self.agent_cfg.max_energy * 0.25
+                    + agent.reproductive_drive * self.demography.drive.utility_weight
+                    + d.sociability * self.demography.drive.disposition_weight
+                )
+                drive_cfg = self.demography.drive
+                if (
+                    agent.reproductive_drive >= drive_cfg.opportunity_drive_threshold
+                    and drive_cfg.opportunity_utility_bonus > 0
+                ):
+                    repro_u += drive_cfg.opportunity_utility_bonus
+            else:
                 repro_u = (
                     0.25
                     + d.sociability * 0.25
                     + (1.0 - fu) * 0.45
                     + agent.energy / self.agent_cfg.max_energy * 0.35
                 )
-                candidates.append(
-                    CandidateAction(ActionType.REPRODUCE, repro_u, target=partner.id)
-                )
+            if self.pipeline and self.demography.pipeline_diagnostics:
+                self.pipeline.candidate_generated += 1
+                self.pipeline.candidate_scored += 1
+                self.pipeline.utility_reproduce.append(repro_u)
+            candidates.append(
+                CandidateAction(ActionType.REPRODUCE, repro_u, target=partner.id)
+            )
+        elif can_interact and self.pipeline and self.demography.pipeline_diagnostics:
+            elig = agent.reproductive_eligibility
+            if (
+                elig.get("reproductive_age")
+                and elig.get("cooldown_ok")
+                and physiological_ok(agent, self.agent_cfg)
+            ):
+                self.pipeline.eligibility_ticks[agent.id] += 1
 
         if (
             can_interact
@@ -243,12 +353,37 @@ class BehaviorEngine:
         if not candidates:
             candidates.append(CandidateAction(ActionType.REST, 0.1))
 
+        repro_cands = [c for c in candidates if c.action == ActionType.REPRODUCE]
+        if (
+            repro_cands
+            and self.demography.drive.enabled
+            and eu < 0.72
+            and fu < 0.6
+        ):
+            cap = repro_cands[0].utility + 0.02
+            for cand in candidates:
+                if cand.action in (ActionType.REPRODUCE, ActionType.REST):
+                    continue
+                if cand.utility > cap:
+                    cand.utility = cap
+
         noise = self.rng.behavior.random(len(candidates)) * 0.08
-        for i, c in enumerate(candidates):
-            c.utility += float(noise[i])
+        for i, cand in enumerate(candidates):
+            cand.utility += float(noise[i])
 
         candidates.sort(key=lambda c: (-c.utility, c.action.value))
         chosen = candidates[0]
+
+        agent.last_decision_utilities = [
+            {"action": c.action.value, "utility": round(c.utility, 4)} for c in candidates[:12]
+        ]
+        if self.pipeline and self.demography.pipeline_diagnostics:
+            self.pipeline.utility_winner.append(chosen.utility)
+            repro_candidates = [c for c in candidates if c.action == ActionType.REPRODUCE]
+            if repro_candidates and chosen.action != ActionType.REPRODUCE:
+                self.pipeline.utility_when_reproduce_lost.append(repro_candidates[0].utility)
+            if chosen.action == ActionType.REPRODUCE:
+                self.pipeline.candidate_won += 1
 
         if agent.id in self._trace_ids:
             self.traces.append(

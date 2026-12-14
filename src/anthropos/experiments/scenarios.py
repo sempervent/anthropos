@@ -3,10 +3,34 @@
 from __future__ import annotations
 
 from anthropos.models.config import ScenarioMeta, SimulationConfig
+from anthropos.models.societas import ModelRuleset
+from anthropos.models.vita import (
+    DemographyPreset,
+    agent_overrides_for_preset,
+    apply_demography_preset,
+)
 
 
 def _base() -> SimulationConfig:
     return SimulationConfig()
+
+
+def _vita_preset(preset: DemographyPreset) -> SimulationConfig:
+    cfg = SimulationConfig(model_ruleset=ModelRuleset.PHASE2_VITA)
+    cfg.demography = apply_demography_preset(cfg.demography, preset)
+    overrides = agent_overrides_for_preset(preset)
+    if overrides:
+        cfg.agents = cfg.agents.model_copy(update=overrides)
+    world_update: dict[str, float | int] = {
+        "resource_abundance": 1.35,
+        "fragmentation": 0.1,
+    }
+    if preset == DemographyPreset.MULTIGENERATIONAL_REFERENCE:
+        world_update.update({"width": 28, "height": 22, "resource_abundance": 1.5, "fragmentation": 0.05})
+        cfg.demography.partner_seeking.move_priority_boost = 1.15
+        cfg.demography.partner_seeking.max_pursuit_ticks = 28
+    cfg.world = cfg.world.model_copy(update=world_update)
+    return cfg
 
 
 SCENARIOS: dict[str, tuple[ScenarioMeta, SimulationConfig]] = {
@@ -73,6 +97,14 @@ SCENARIOS: dict[str, tuple[ScenarioMeta, SimulationConfig]] = {
                 update={"sharing_enabled": False, "exchange_enabled": False}
             )
         ),
+    ),
+    "multigenerational_reference": (
+        ScenarioMeta(
+            id="multigenerational_reference",
+            name="Multigenerational reference",
+            description="VITA preset tuned for observable intergenerational dynamics.",
+        ),
+        _vita_preset(DemographyPreset.MULTIGENERATIONAL_REFERENCE),
     ),
 }
 

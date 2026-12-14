@@ -65,7 +65,7 @@ class OccupancyGrid:
         return out
 
     def birth_sites_near(self, x: int, y: int, radius: int = 2) -> list[tuple[int, int]]:
-        sites: list[tuple[int, int]] = []
+        sites: list[tuple[int, int, int]] = []
         for dy in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
                 nx, ny = x + dx, y + dy
@@ -74,9 +74,9 @@ class OccupancyGrid:
                     continue
                 if not self.is_occupied(nx, ny):
                     dist = abs(dx) + abs(dy)
-                    sites.append((dist, ny, nx, nx, ny))
+                    sites.append((dist, ny, nx))
         sites.sort(key=lambda t: (t[0], t[1], t[2]))
-        return [(s[3], s[4]) for s in sites]
+        return [(s[2], s[1]) for s in sites]
 
     def living_in_radius(
         self, x: int, y: int, radius: int, positions: dict[int, tuple[int, int]]

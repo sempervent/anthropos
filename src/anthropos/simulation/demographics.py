@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import Counter
 from enum import StrEnum
 from typing import Any
 
-from anthropos.simulation.agents import Agent, DeathCause
+from anthropos.models.vita import VitaDemographyConfig
+from anthropos.simulation.agents import Agent
+from anthropos.simulation.vita_demography import developmental_stage
 
 
 class RejectionReason(StrEnum):
@@ -78,7 +80,7 @@ class DemographicsCollector:
     def sample_eligible(self, tick: int, count: int) -> None:
         self._eligible_at_tick[tick] = count
 
-    def summary(self) -> dict[str, Any]:
+    def summary(self, tick: int | None = None) -> dict[str, Any]:
         mean_partners = (
             self._partners_nearby_sum / self._partners_nearby_samples
             if self._partners_nearby_samples
@@ -110,3 +112,60 @@ class DemographicsCollector:
             "food_acquired": self.gathered_food_total,
             "food_consumed": self.consumed_food_total,
         }
+
+
+class ExtendedDemographics(DemographicsCollector):
+    """VITA demographic time-series and lineage accounting."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.population_cap_events = 0
+        self.provisioning_food = 0
+        self.provisioning_fuel = 0
+        self.juvenile_deaths = 0
+        self.max_generation_observed = 0
+        self._births_per_parent: Counter[int] = Counter()
+        self._surviving_offspring: Counter[int] = Counter()
+        self._stage_counts: Counter[str] = Counter()
+
+    def note_provisioning(self, food: int, fuel: int) -> None:
+        self.provisioning_food += food
+        self.provisioning_fuel += fuel
+
+    def note_population_cap(self) -> None:
+        self.population_cap_events += 1
+
+    def record_agents(
+        self, tick: int, agents: dict[int, Agent], demography_cfg: VitaDemographyConfig
+    ) -> None:
+        living = [a for a in agents.values() if a.alive]
+        for a in living:
+            stage = developmental_stage(a, tick, demography_cfg)
+            self._stage_counts[stage.value] += 1
+            self.max_generation_observed = max(self.max_generation_observed, a.generation)
+
+    def note_reproduction_success(self, generation: int) -> None:
+        super().note_reproduction_success(generation)
+
+    def note_death(self, agent: Agent, tick: int) -> None:
+        super().note_death(agent, tick)
+        if tick - agent.birth_tick <= 20:
+            self.juvenile_deaths += 1
+
+    def summary(self, tick: int | None = None) -> dict[str, Any]:
+        base = super().summary(tick)
+        base.update(
+            {
+                "population_cap_events": self.population_cap_events,
+                "provisioning_food_total": self.provisioning_food,
+                "provisioning_fuel_total": self.provisioning_fuel,
+                "juvenile_deaths": self.juvenile_deaths,
+                "max_generation_observed": self.max_generation_observed,
+                "population_by_stage": dict(self._stage_counts),
+            }
+        )
+        if self.reproduction_attempts:
+            base["reproduction_success_rate"] = round(
+                self.reproduction_successes / self.reproduction_attempts, 4
+            )
+        return base

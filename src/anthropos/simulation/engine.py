@@ -5,19 +5,28 @@ from __future__ import annotations
 from typing import Any
 
 from anthropos.models.config import SimulationConfig, TerminationReason
+from anthropos.models.vita import DemographyPreset, MortalityModel
 from anthropos.simulation.agents import ActionType, Agent, DeathCause, Dispositions
-from anthropos.simulation.behavior import BehaviorEngine
+from anthropos.simulation.behavior import BehaviorEngine, CandidateAction
 from anthropos.simulation.communities import CommunityAnalyzer
 from anthropos.simulation.cooperation import CooperationEngine
-from anthropos.simulation.demographics import DemographicsCollector
+from anthropos.simulation.demographics import ExtendedDemographics
 from anthropos.simulation.events import EventLog, EventType
+from anthropos.simulation.intentions import IntentionKind
 from anthropos.simulation.interactions import InteractionEngine
 from anthropos.simulation.knowledge import KnowledgeStore
 from anthropos.simulation.learning import LearningSystem
 from anthropos.simulation.metrics import MetricsCollector
+from anthropos.simulation.reproduction_helpers import partner_eligible
+from anthropos.simulation.reproduction_pipeline import ReproductionPipelineDiagnostics
 from anthropos.simulation.rng import SimulationRNG
 from anthropos.simulation.social import SocialGraph
 from anthropos.simulation.spatial import OccupancyGrid
+from anthropos.simulation.vita_demography import (
+    apply_post_reproduction_drive,
+    seeded_age_mortality,
+    update_reproductive_drive,
+)
 from anthropos.simulation.world import World
 
 
@@ -43,7 +52,10 @@ class Simulation:
             config.agents, config.interactions, self.rng, self.events
         )
         self.occupancy = OccupancyGrid(self.world)
-        self.demographics = DemographicsCollector()
+        self.demographics = ExtendedDemographics()
+        self.reproduction_pipeline = ReproductionPipelineDiagnostics()
+        if config.demography.pipeline_diagnostics:
+            self.behavior.pipeline = self.reproduction_pipeline
         self.social = SocialGraph(config.social)
         self.learning = LearningSystem(config.learning)
         self.knowledge = KnowledgeStore(config.knowledge)
@@ -80,11 +92,22 @@ class Simulation:
         if len(passable) < cfg.initial_population:
             msg = "Not enough passable cells for initial population"
             raise ValueError(msg)
-        idx = self.rng.agents.choice(len(passable), size=cfg.initial_population, replace=False)
-        idx = sorted(int(i) for i in idx)
+        spawn_cells = passable
+        if self.config.demography.preset == DemographyPreset.MULTIGENERATIONAL_REFERENCE:
+            anchor_i = int(self.rng.agents.integers(0, len(passable)))
+            ax, ay = passable[anchor_i]
+            clustered = [
+                p for p in passable if abs(p[0] - ax) + abs(p[1] - ay) <= 6
+            ]
+            if len(clustered) >= cfg.initial_population:
+                spawn_cells = clustered
+        chosen = self.rng.agents.choice(
+            len(spawn_cells), size=cfg.initial_population, replace=False
+        )
+        idx = sorted(int(i) for i in chosen.tolist())
         next_id = 1
         for i in idx:
-            x, y = passable[i]
+            x, y = spawn_cells[i]
             coop = float(
                 self.rng.agents.normal(cfg.initial_cooperation_mean, cfg.initial_cooperation_spread)
             )
@@ -171,7 +194,13 @@ class Simulation:
                 self.learning.decay(agent.skills)
             if self.mechanisms.knowledge_sharing:
                 self.knowledge.decay(agent.knowledge, self.tick)
-            if self.tick - agent.birth_tick >= cfg.age_max:
+            update_reproductive_drive(agent, self.tick, cfg, self.config.demography)
+            if self.config.demography.mortality_model == MortalityModel.FIXED_MAX_AGE:
+                if self.tick - agent.birth_tick >= cfg.age_max:
+                    self._kill(agent, DeathCause.AGING)
+            elif seeded_age_mortality(
+                agent, self.tick, cfg, self.config.demography, self.rng
+            ):
                 self._kill(agent, DeathCause.AGING)
             elif agent.energy <= 0:
                 self._kill(agent, DeathCause.STARVATION)
@@ -183,7 +212,7 @@ class Simulation:
         self._accounting["regen_food"] += self.world.total_food_available() - before_food
         self._accounting["regen_fuel"] += self.world.total_fuel_available() - before_fuel
 
-    def _apply_action(self, agent: Agent, choice, interactions_used: int) -> int:
+    def _apply_action(self, agent: Agent, choice: CandidateAction, interactions_used: int) -> int:
         cfg = self.config.agents
         outcome: dict[str, Any] = {"ok": False}
         agent.current_action = choice.action
@@ -310,7 +339,9 @@ class Simulation:
         ):
             meta = choice.meta or {}
 
-            def partner_accept(partner, proposer, food_amt, fuel_amt) -> bool:
+            def partner_accept(
+                partner: Agent, proposer: Agent, food_amt: int, fuel_amt: int
+            ) -> bool:
                 need_fuel = partner.fuel < 6
                 surplus_food = partner.food > food_amt + 4
                 util = (
@@ -426,11 +457,29 @@ class Simulation:
                 len(self._living()),
                 self.demographics,
                 self.mechanisms.genetic_disposition_inheritance,
+                min_food_margin=self.config.demography.min_food_margin,
+                partner_accepts=(
+                    self.behavior._partner_accept_reproduce
+                    if self.config.demography.independent_partner_acceptance
+                    else None
+                ),
             )
             if child:
+                apply_post_reproduction_drive(agent, self.config.demography)
+                if isinstance(choice.target, int):
+                    partner_agent = self.agents.get(choice.target)
+                    if partner_agent is not None:
+                        apply_post_reproduction_drive(partner_agent, self.config.demography)
+                self.reproduction_pipeline.partner_accepted += 1
+                self.reproduction_pipeline.birth_site_ok += 1
+                self.reproduction_pipeline.succeeded += 1
                 self._pending_births.append(child)
                 interactions_used += 1
                 outcome = {"ok": True, "child_id": child.id}
+            elif choice.action == ActionType.REPRODUCE:
+                self.reproduction_pipeline.partner_accepted += (
+                    1 if self.config.demography.independent_partner_acceptance else 0
+                )
 
         agent.remember(
             self.tick,
@@ -442,15 +491,62 @@ class Simulation:
         self.behavior.record_outcome(agent.id, self.tick, outcome)
         return interactions_used
 
+    def _update_partner_intention(self, agent: Agent) -> None:
+        dem = self.config.demography
+        if not dem.partner_seeking.enabled:
+            return
+        seek_cfg = dem.partner_seeking
+        agent_cfg = self.config.agents
+        if (
+            agent.energy < agent_cfg.max_energy * seek_cfg.cancel_energy_fraction
+            or agent.food <= seek_cfg.cancel_food_ticks
+        ):
+            agent.intention.clear()
+            return
+        if agent.intention.is_active(self.tick) and agent.intention.kind == IntentionKind.SEEK_PARTNER:
+            target = self.agents.get(agent.intention.target_agent_id or -1)
+            if target is None or not target.alive:
+                agent.intention.clear()
+                return
+            repro_r = seek_cfg.repro_radius
+            if partner_eligible(agent, target, self.tick, agent_cfg, dem, repro_r):
+                agent.intention.target_xy = (target.x, target.y)
+                return
+            agent.intention.clear()
+
+        nearby = self.interactions.nearby(
+            self.agents, agent, seek_cfg.perception_radius
+        )
+        mutual = [
+            o
+            for o in nearby
+            if o.id != agent.id
+            and partner_eligible(agent, o, self.tick, agent_cfg, dem, seek_cfg.repro_radius)
+            and partner_eligible(o, agent, self.tick, agent_cfg, dem, seek_cfg.repro_radius)
+        ]
+        if not mutual:
+            return
+        target = mutual[0]
+        agent.intention.kind = IntentionKind.SEEK_PARTNER
+        agent.intention.target_agent_id = target.id
+        agent.intention.target_xy = (target.x, target.y)
+        agent.intention.started_tick = self.tick
+        agent.intention.expires_tick = self.tick + seek_cfg.max_pursuit_ticks
+
     def _activate_agents(self) -> None:
         cfg = self.config.agents
         needs_fuel = self._needs_fuel()
-        living_ids = sorted(a.id for a in self._living())
+        living = self._living()
+        if self.config.demography.pipeline_diagnostics:
+            self.reproduction_pipeline.note_tick_sample(len(living))
+            self.reproduction_pipeline.alive += len(living)
+        living_ids = sorted(a.id for a in living)
         order = self.rng.shuffle_agent_ids(living_ids)
         for agent_id in order:
             agent = self.agents.get(agent_id)
             if agent is None or not agent.alive:
                 continue
+            self._update_partner_intention(agent)
             interactions_used = 0
             for _ in range(cfg.actions_per_tick):
                 nearby = self.interactions.nearby(
@@ -459,6 +555,9 @@ class Simulation:
                     max(
                         self.config.interactions.share_radius,
                         self.config.interactions.exchange_radius,
+                        self.config.demography.partner_seeking.perception_radius
+                        if self.config.demography.partner_seeking.enabled
+                        else 0,
                     ),
                 )
                 can_interact = interactions_used < cfg.interactions_per_tick
@@ -492,20 +591,53 @@ class Simulation:
             except ValueError:
                 self.demographics.note_birth_placement_failure()
                 continue
+            self._apply_parental_investment(child)
             self._apply_parental_instruction(child)
             self.agents[child.id] = child
         self._pending_births.clear()
+
+    def _apply_parental_investment(self, child: Agent) -> None:
+        inv = self.config.demography.parental_investment
+        if not inv.enabled:
+            return
+        p1, p2 = child.parent_ids
+        parents: list[Agent] = []
+        for pid in (p1, p2):
+            if pid is None:
+                continue
+            p = self.agents.get(pid)
+            if p is not None and p.alive:
+                parents.append(p)
+        if not parents:
+            return
+        per_parent = max(1, len(parents))
+        for parent in parents:
+            food_t = min(inv.birth_food_transfer // per_parent, parent.food)
+            fuel_t = min(inv.birth_fuel_transfer // per_parent, parent.fuel)
+            energy_t = min(inv.birth_energy_transfer // per_parent, parent.energy)
+            parent.food -= food_t
+            parent.fuel -= fuel_t
+            parent.energy -= energy_t
+            child.food = min(self.config.agents.max_inventory, child.food + food_t)
+            child.fuel = min(self.config.agents.max_inventory, child.fuel + fuel_t)
+            child.energy = min(self.config.agents.max_inventory, child.energy + energy_t)
+            self.demographics.note_provisioning(food_t, fuel_t)
 
     def _apply_parental_instruction(self, child: Agent) -> None:
         if not self.mechanisms.parental_instruction:
             return
         p1, p2 = child.parent_ids
-        parents = [self.agents.get(pid) for pid in (p1, p2) if pid is not None]
-        parents = [p for p in parents if p is not None]
-        if not parents:
+        parents_instr: list[Agent] = []
+        for pid in (p1, p2):
+            if pid is None:
+                continue
+            p = self.agents.get(pid)
+            if p is not None:
+                parents_instr.append(p)
+        if not parents_instr:
             return
         cap_k = self.config.knowledge.parental_transmit_cap
-        for parent in parents:
+        for parent in parents_instr:
             for entry in sorted(parent.knowledge, key=lambda e: -e.confidence)[:cap_k]:
                 self.knowledge.receive(
                     child.knowledge,
@@ -548,12 +680,14 @@ class Simulation:
         if self.config.run.stop_on_extinction and not self._living():
             self.metrics_collector.note_events(self.events.all())
             self.termination = TerminationReason.EXTINCTION
+            self.demographics.record_agents(self.tick, self.agents, self.config.demography)
             self.metrics_collector.sample(self.tick, self.world, self.agents)
             self._maybe_snapshot()
             self.tick += 1
             return
         self._activate_agents()
         self.metrics_collector.note_events(self.events.all())
+        self.demographics.record_agents(self.tick, self.agents, self.config.demography)
         self.metrics_collector.sample(self.tick, self.world, self.agents)
         self._maybe_snapshot()
         self.tick += 1
@@ -614,7 +748,8 @@ class Simulation:
                 social_cfg=self.config.social,
                 mechanisms=self.mechanisms,
             ),
-            "demographics": self.demographics.summary(),
+            "demographics": self.demographics.summary(self.tick),
+            "reproduction_pipeline": self.reproduction_pipeline.summary(),
             "communities": community,
             "community_observational_events": self.communities.observational_events[-20:],
             "accounting": dict(self._accounting),

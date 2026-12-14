@@ -4,16 +4,13 @@ from __future__ import annotations
 
 import json
 
-from anthropos.experiments.export import build_deterministic_payload, enforce_size_limit
 from anthropos.experiments.runner import run_experiment
 from anthropos.models.config import SimulationConfig
-from anthropos.models.societas import ExportDetailLevel, ModelRuleset
+from anthropos.models.societas import ExportDetailLevel, ModelRuleset, SocialConfig
 from anthropos.simulation.communities import CommunityAnalyzer
-from anthropos.simulation.demographics import RejectionReason
 from anthropos.simulation.engine import Simulation
 from anthropos.simulation.learning import LearningSystem, Skills
 from anthropos.simulation.social import SocialGraph
-from anthropos.models.societas import SocialConfig
 
 
 def test_exclusive_occupancy_on_init() -> None:

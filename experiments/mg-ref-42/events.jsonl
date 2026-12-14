@@ -1,0 +1,500 @@
+{"tick": 348, "seq": 3028, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 348, "seq": 3029, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 348, "seq": 3030, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 348, "seq": 3031, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 348, "seq": 3032, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 348, "seq": 3033, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 349, "seq": 3034, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 349, "seq": 3035, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 349, "seq": 3036, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 349, "seq": 3037, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 349, "seq": 3038, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 349, "seq": 3039, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 350, "seq": 3040, "type": "gather", "agent_ids": [93], "x": 35, "y": 44, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3041, "type": "gather", "agent_ids": [71], "x": 23, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3042, "type": "gather", "agent_ids": [51], "x": 63, "y": 24, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3043, "type": "gather", "agent_ids": [17], "x": 42, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3044, "type": "gather", "agent_ids": [72], "x": 24, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3045, "type": "gather", "agent_ids": [83], "x": 34, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3046, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 350, "seq": 3047, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 350, "seq": 3048, "type": "gather", "agent_ids": [94], "x": 55, "y": 44, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3049, "type": "gather", "agent_ids": [25], "x": 28, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3050, "type": "gather", "agent_ids": [77], "x": 47, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3051, "type": "gather", "agent_ids": [63], "x": 46, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3052, "type": "gather", "agent_ids": [70], "x": 39, "y": 34, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3053, "type": "gather", "agent_ids": [76], "x": 35, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3054, "type": "gather", "agent_ids": [38], "x": 27, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3055, "type": "gather", "agent_ids": [31], "x": 55, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3056, "type": "gather", "agent_ids": [79], "x": 13, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3057, "type": "gather", "agent_ids": [28], "x": 6, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3058, "type": "gather", "agent_ids": [13], "x": 1, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3059, "type": "gather", "agent_ids": [10], "x": 29, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3060, "type": "gather", "agent_ids": [95], "x": 25, "y": 45, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3061, "type": "gather", "agent_ids": [37], "x": 63, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3062, "type": "gather", "agent_ids": [45], "x": 23, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3063, "type": "gather", "agent_ids": [75], "x": 56, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3064, "type": "gather", "agent_ids": [43], "x": 44, "y": 21, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3065, "type": "gather", "agent_ids": [40], "x": 59, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3066, "type": "gather", "agent_ids": [7], "x": 28, "y": 4, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3067, "type": "gather", "agent_ids": [22], "x": 1, "y": 10, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3068, "type": "gather", "agent_ids": [100], "x": 44, "y": 47, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3069, "type": "gather", "agent_ids": [61], "x": 4, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3070, "type": "gather", "agent_ids": [26], "x": 56, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3071, "type": "gather", "agent_ids": [80], "x": 40, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3072, "type": "gather", "agent_ids": [35], "x": 20, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3073, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 350, "seq": 3074, "type": "gather", "agent_ids": [89], "x": 60, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3075, "type": "gather", "agent_ids": [91], "x": 43, "y": 41, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3076, "type": "gather", "agent_ids": [14], "x": 25, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3077, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 350, "seq": 3078, "type": "gather", "agent_ids": [66], "x": 10, "y": 32, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3079, "type": "gather", "agent_ids": [52], "x": 19, "y": 26, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3080, "type": "gather", "agent_ids": [33], "x": 4, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3081, "type": "gather", "agent_ids": [44], "x": 20, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3082, "type": "gather", "agent_ids": [85], "x": 43, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3083, "type": "gather", "agent_ids": [96], "x": 42, "y": 45, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3084, "type": "gather", "agent_ids": [41], "x": 17, "y": 20, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3085, "type": "gather", "agent_ids": [46], "x": 47, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3086, "type": "gather", "agent_ids": [11], "x": 60, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3087, "type": "gather", "agent_ids": [39], "x": 43, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3088, "type": "gather", "agent_ids": [59], "x": 55, "y": 29, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3089, "type": "gather", "agent_ids": [65], "x": 40, "y": 31, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3090, "type": "gather", "agent_ids": [53], "x": 27, "y": 26, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3091, "type": "gather", "agent_ids": [36], "x": 22, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3092, "type": "gather", "agent_ids": [98], "x": 17, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3093, "type": "gather", "agent_ids": [60], "x": 62, "y": 29, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3094, "type": "gather", "agent_ids": [68], "x": 50, "y": 33, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3095, "type": "gather", "agent_ids": [56], "x": 58, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3096, "type": "gather", "agent_ids": [62], "x": 18, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3097, "type": "gather", "agent_ids": [69], "x": 33, "y": 34, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3098, "type": "gather", "agent_ids": [18], "x": 0, "y": 7, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3099, "type": "gather", "agent_ids": [92], "x": 23, "y": 43, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3100, "type": "gather", "agent_ids": [57], "x": 21, "y": 28, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3101, "type": "gather", "agent_ids": [55], "x": 48, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3102, "type": "gather", "agent_ids": [84], "x": 47, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3103, "type": "gather", "agent_ids": [64], "x": 15, "y": 31, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3104, "type": "gather", "agent_ids": [74], "x": 44, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3105, "type": "gather", "agent_ids": [15], "x": 26, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3106, "type": "gather", "agent_ids": [78], "x": 63, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3107, "type": "gather", "agent_ids": [34], "x": 45, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3108, "type": "gather", "agent_ids": [27], "x": 50, "y": 12, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3109, "type": "gather", "agent_ids": [23], "x": 16, "y": 10, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3110, "type": "gather", "agent_ids": [50], "x": 35, "y": 23, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3111, "type": "gather", "agent_ids": [82], "x": 26, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3112, "type": "gather", "agent_ids": [21], "x": 57, "y": 9, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3113, "type": "gather", "agent_ids": [47], "x": 48, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3114, "type": "gather", "agent_ids": [29], "x": 16, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3115, "type": "gather", "agent_ids": [88], "x": 59, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3116, "type": "gather", "agent_ids": [48], "x": 55, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3117, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 350, "seq": 3118, "type": "gather", "agent_ids": [73], "x": 39, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3119, "type": "gather", "agent_ids": [49], "x": 9, "y": 23, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3120, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 350, "seq": 3121, "type": "gather", "agent_ids": [97], "x": 11, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3122, "type": "gather", "agent_ids": [19], "x": 45, "y": 7, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3123, "type": "gather", "agent_ids": [16], "x": 34, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3124, "type": "gather", "agent_ids": [9], "x": 18, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3125, "type": "gather", "agent_ids": [99], "x": 40, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3126, "type": "gather", "agent_ids": [32], "x": 1, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3127, "type": "gather", "agent_ids": [42], "x": 22, "y": 20, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3128, "type": "gather", "agent_ids": [67], "x": 35, "y": 32, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3129, "type": "gather", "agent_ids": [54], "x": 46, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3130, "type": "gather", "agent_ids": [90], "x": 48, "y": 40, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3131, "type": "gather", "agent_ids": [58], "x": 54, "y": 28, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3132, "type": "gather", "agent_ids": [86], "x": 45, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3133, "type": "gather", "agent_ids": [81], "x": 58, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3134, "type": "gather", "agent_ids": [5], "x": 40, "y": 3, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3135, "type": "gather", "agent_ids": [20], "x": 63, "y": 8, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3136, "type": "gather", "agent_ids": [12], "x": 63, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3137, "type": "gather", "agent_ids": [87], "x": 54, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3138, "type": "gather", "agent_ids": [24], "x": 11, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 350, "seq": 3139, "type": "gather", "agent_ids": [30], "x": 54, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 351, "seq": 3140, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 351, "seq": 3141, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 351, "seq": 3142, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 351, "seq": 3143, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 351, "seq": 3144, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 351, "seq": 3145, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 352, "seq": 3146, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 352, "seq": 3147, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 352, "seq": 3148, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 352, "seq": 3149, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 352, "seq": 3150, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 352, "seq": 3151, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 353, "seq": 3152, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 353, "seq": 3153, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 353, "seq": 3154, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 353, "seq": 3155, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 353, "seq": 3156, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 353, "seq": 3157, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 354, "seq": 3158, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 354, "seq": 3159, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 354, "seq": 3160, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 354, "seq": 3161, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 354, "seq": 3162, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 354, "seq": 3163, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 355, "seq": 3164, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 355, "seq": 3165, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 355, "seq": 3166, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 355, "seq": 3167, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 355, "seq": 3168, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 355, "seq": 3169, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 356, "seq": 3170, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 356, "seq": 3171, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 356, "seq": 3172, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 356, "seq": 3173, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 356, "seq": 3174, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 356, "seq": 3175, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 357, "seq": 3176, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 357, "seq": 3177, "type": "gather", "agent_ids": [1], "x": 17, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 357, "seq": 3178, "type": "gather", "agent_ids": [2], "x": 62, "y": 1, "data": {"resource": "food", "amount": 7}}
+{"tick": 357, "seq": 3179, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 357, "seq": 3180, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 357, "seq": 3181, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 358, "seq": 3182, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 358, "seq": 3183, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 358, "seq": 3184, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 358, "seq": 3185, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 358, "seq": 3186, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 358, "seq": 3187, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 359, "seq": 3188, "type": "move", "agent_ids": [1], "x": 19, "y": 0, "data": {}}
+{"tick": 359, "seq": 3189, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 359, "seq": 3190, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 359, "seq": 3191, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 359, "seq": 3192, "type": "move", "agent_ids": [2], "x": 63, "y": 0, "data": {}}
+{"tick": 359, "seq": 3193, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 360, "seq": 3194, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 360, "seq": 3195, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 360, "seq": 3196, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 360, "seq": 3197, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 360, "seq": 3198, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 360, "seq": 3199, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 361, "seq": 3200, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 361, "seq": 3201, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 361, "seq": 3202, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 361, "seq": 3203, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 361, "seq": 3204, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 361, "seq": 3205, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 362, "seq": 3206, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 362, "seq": 3207, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 362, "seq": 3208, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 362, "seq": 3209, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 362, "seq": 3210, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 362, "seq": 3211, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 363, "seq": 3212, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 363, "seq": 3213, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 363, "seq": 3214, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 363, "seq": 3215, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 363, "seq": 3216, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 363, "seq": 3217, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 364, "seq": 3218, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 364, "seq": 3219, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 364, "seq": 3220, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 364, "seq": 3221, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 364, "seq": 3222, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 364, "seq": 3223, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 365, "seq": 3224, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 365, "seq": 3225, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 365, "seq": 3226, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 365, "seq": 3227, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 365, "seq": 3228, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 365, "seq": 3229, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 366, "seq": 3230, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 366, "seq": 3231, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 366, "seq": 3232, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 366, "seq": 3233, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 366, "seq": 3234, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 366, "seq": 3235, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 367, "seq": 3236, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 367, "seq": 3237, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 367, "seq": 3238, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 367, "seq": 3239, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 367, "seq": 3240, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 367, "seq": 3241, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 368, "seq": 3242, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 368, "seq": 3243, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 368, "seq": 3244, "type": "gather", "agent_ids": [1], "x": 17, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 368, "seq": 3245, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 368, "seq": 3246, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 368, "seq": 3247, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 369, "seq": 3248, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 369, "seq": 3249, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 369, "seq": 3250, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 369, "seq": 3251, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 369, "seq": 3252, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 369, "seq": 3253, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 370, "seq": 3254, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 370, "seq": 3255, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 370, "seq": 3256, "type": "move", "agent_ids": [1], "x": 19, "y": 0, "data": {}}
+{"tick": 370, "seq": 3257, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 370, "seq": 3258, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 370, "seq": 3259, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 371, "seq": 3260, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 371, "seq": 3261, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 371, "seq": 3262, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 371, "seq": 3263, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 371, "seq": 3264, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 371, "seq": 3265, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 372, "seq": 3266, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 372, "seq": 3267, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 372, "seq": 3268, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 372, "seq": 3269, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 372, "seq": 3270, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 372, "seq": 3271, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 373, "seq": 3272, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 373, "seq": 3273, "type": "gather", "agent_ids": [2], "x": 62, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 373, "seq": 3274, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 373, "seq": 3275, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 373, "seq": 3276, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 373, "seq": 3277, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 374, "seq": 3278, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 374, "seq": 3279, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 374, "seq": 3280, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 374, "seq": 3281, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 374, "seq": 3282, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 374, "seq": 3283, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 375, "seq": 3284, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 375, "seq": 3285, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 375, "seq": 3286, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 375, "seq": 3287, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 375, "seq": 3288, "type": "move", "agent_ids": [2], "x": 63, "y": 1, "data": {}}
+{"tick": 375, "seq": 3289, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 376, "seq": 3290, "type": "gather", "agent_ids": [48], "x": 55, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3291, "type": "gather", "agent_ids": [47], "x": 48, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3292, "type": "gather", "agent_ids": [98], "x": 17, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3293, "type": "gather", "agent_ids": [40], "x": 59, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3294, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 376, "seq": 3295, "type": "gather", "agent_ids": [14], "x": 25, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3296, "type": "gather", "agent_ids": [54], "x": 46, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3297, "type": "gather", "agent_ids": [77], "x": 47, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3298, "type": "gather", "agent_ids": [18], "x": 0, "y": 7, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3299, "type": "gather", "agent_ids": [52], "x": 19, "y": 26, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3300, "type": "gather", "agent_ids": [51], "x": 63, "y": 24, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3301, "type": "gather", "agent_ids": [87], "x": 54, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3302, "type": "gather", "agent_ids": [55], "x": 48, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3303, "type": "gather", "agent_ids": [78], "x": 63, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3304, "type": "gather", "agent_ids": [15], "x": 26, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3305, "type": "gather", "agent_ids": [34], "x": 45, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3306, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 376, "seq": 3307, "type": "gather", "agent_ids": [74], "x": 44, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3308, "type": "gather", "agent_ids": [70], "x": 39, "y": 34, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3309, "type": "gather", "agent_ids": [29], "x": 16, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3310, "type": "gather", "agent_ids": [42], "x": 22, "y": 20, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3311, "type": "gather", "agent_ids": [21], "x": 57, "y": 9, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3312, "type": "gather", "agent_ids": [13], "x": 1, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3313, "type": "gather", "agent_ids": [49], "x": 9, "y": 23, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3314, "type": "gather", "agent_ids": [22], "x": 1, "y": 10, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3315, "type": "gather", "agent_ids": [94], "x": 55, "y": 44, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3316, "type": "gather", "agent_ids": [100], "x": 44, "y": 47, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3317, "type": "gather", "agent_ids": [61], "x": 4, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3318, "type": "gather", "agent_ids": [64], "x": 15, "y": 31, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3319, "type": "gather", "agent_ids": [84], "x": 47, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3320, "type": "gather", "agent_ids": [9], "x": 18, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3321, "type": "gather", "agent_ids": [30], "x": 54, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3322, "type": "gather", "agent_ids": [43], "x": 44, "y": 21, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3323, "type": "gather", "agent_ids": [80], "x": 40, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3324, "type": "gather", "agent_ids": [20], "x": 63, "y": 8, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3325, "type": "gather", "agent_ids": [16], "x": 34, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3326, "type": "gather", "agent_ids": [82], "x": 26, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3327, "type": "gather", "agent_ids": [27], "x": 50, "y": 12, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3328, "type": "gather", "agent_ids": [32], "x": 1, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3329, "type": "gather", "agent_ids": [60], "x": 62, "y": 29, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3330, "type": "gather", "agent_ids": [59], "x": 55, "y": 29, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3331, "type": "gather", "agent_ids": [38], "x": 27, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3332, "type": "gather", "agent_ids": [5], "x": 40, "y": 3, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3333, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 376, "seq": 3334, "type": "gather", "agent_ids": [53], "x": 27, "y": 26, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3335, "type": "gather", "agent_ids": [72], "x": 24, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3336, "type": "gather", "agent_ids": [75], "x": 56, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3337, "type": "gather", "agent_ids": [36], "x": 22, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3338, "type": "gather", "agent_ids": [23], "x": 16, "y": 10, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3339, "type": "gather", "agent_ids": [76], "x": 35, "y": 36, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3340, "type": "gather", "agent_ids": [26], "x": 56, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3341, "type": "gather", "agent_ids": [31], "x": 55, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3342, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 376, "seq": 3343, "type": "gather", "agent_ids": [57], "x": 21, "y": 28, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3344, "type": "gather", "agent_ids": [66], "x": 10, "y": 32, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3345, "type": "gather", "agent_ids": [45], "x": 23, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3346, "type": "gather", "agent_ids": [99], "x": 40, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3347, "type": "gather", "agent_ids": [19], "x": 45, "y": 7, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3348, "type": "gather", "agent_ids": [44], "x": 20, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3349, "type": "gather", "agent_ids": [58], "x": 54, "y": 28, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3350, "type": "gather", "agent_ids": [67], "x": 35, "y": 32, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3351, "type": "gather", "agent_ids": [17], "x": 42, "y": 6, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3352, "type": "gather", "agent_ids": [25], "x": 28, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3353, "type": "gather", "agent_ids": [46], "x": 47, "y": 22, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3354, "type": "gather", "agent_ids": [88], "x": 59, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3355, "type": "gather", "agent_ids": [7], "x": 28, "y": 4, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3356, "type": "gather", "agent_ids": [73], "x": 39, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3357, "type": "gather", "agent_ids": [85], "x": 43, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3358, "type": "gather", "agent_ids": [97], "x": 11, "y": 46, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3359, "type": "gather", "agent_ids": [10], "x": 29, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3360, "type": "gather", "agent_ids": [37], "x": 63, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3361, "type": "gather", "agent_ids": [71], "x": 23, "y": 35, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3362, "type": "gather", "agent_ids": [11], "x": 60, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3363, "type": "gather", "agent_ids": [41], "x": 17, "y": 20, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3364, "type": "gather", "agent_ids": [93], "x": 35, "y": 44, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3365, "type": "gather", "agent_ids": [65], "x": 40, "y": 31, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3366, "type": "gather", "agent_ids": [24], "x": 11, "y": 11, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3367, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 376, "seq": 3368, "type": "gather", "agent_ids": [86], "x": 45, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3369, "type": "gather", "agent_ids": [56], "x": 58, "y": 27, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3370, "type": "gather", "agent_ids": [89], "x": 60, "y": 39, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3371, "type": "gather", "agent_ids": [68], "x": 50, "y": 33, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3372, "type": "gather", "agent_ids": [81], "x": 58, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3373, "type": "gather", "agent_ids": [95], "x": 25, "y": 45, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3374, "type": "gather", "agent_ids": [79], "x": 13, "y": 37, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3375, "type": "gather", "agent_ids": [12], "x": 63, "y": 5, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3376, "type": "gather", "agent_ids": [91], "x": 43, "y": 41, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3377, "type": "gather", "agent_ids": [63], "x": 46, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3378, "type": "gather", "agent_ids": [69], "x": 33, "y": 34, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3379, "type": "gather", "agent_ids": [90], "x": 48, "y": 40, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3380, "type": "gather", "agent_ids": [35], "x": 20, "y": 18, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3381, "type": "gather", "agent_ids": [39], "x": 43, "y": 19, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3382, "type": "gather", "agent_ids": [28], "x": 6, "y": 16, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3383, "type": "gather", "agent_ids": [33], "x": 4, "y": 17, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3384, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 376, "seq": 3385, "type": "gather", "agent_ids": [83], "x": 34, "y": 38, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3386, "type": "gather", "agent_ids": [50], "x": 35, "y": 23, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3387, "type": "gather", "agent_ids": [96], "x": 42, "y": 45, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3388, "type": "gather", "agent_ids": [92], "x": 23, "y": 43, "data": {"resource": "food", "amount": 6}}
+{"tick": 376, "seq": 3389, "type": "gather", "agent_ids": [62], "x": 18, "y": 30, "data": {"resource": "food", "amount": 6}}
+{"tick": 377, "seq": 3390, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 377, "seq": 3391, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 377, "seq": 3392, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 377, "seq": 3393, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 377, "seq": 3394, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 377, "seq": 3395, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 378, "seq": 3396, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 378, "seq": 3397, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 378, "seq": 3398, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 378, "seq": 3399, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 378, "seq": 3400, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 378, "seq": 3401, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 379, "seq": 3402, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 379, "seq": 3403, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 379, "seq": 3404, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 379, "seq": 3405, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 379, "seq": 3406, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 379, "seq": 3407, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 380, "seq": 3408, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 380, "seq": 3409, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 380, "seq": 3410, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 380, "seq": 3411, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 380, "seq": 3412, "type": "gather", "agent_ids": [1], "x": 18, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 380, "seq": 3413, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 381, "seq": 3414, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 381, "seq": 3415, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 381, "seq": 3416, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 381, "seq": 3417, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 381, "seq": 3418, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 381, "seq": 3419, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 382, "seq": 3420, "type": "move", "agent_ids": [1], "x": 17, "y": 1, "data": {}}
+{"tick": 382, "seq": 3421, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 382, "seq": 3422, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 382, "seq": 3423, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 382, "seq": 3424, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 382, "seq": 3425, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 383, "seq": 3426, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 383, "seq": 3427, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 383, "seq": 3428, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 383, "seq": 3429, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 383, "seq": 3430, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 383, "seq": 3431, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 384, "seq": 3432, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 384, "seq": 3433, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 384, "seq": 3434, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 384, "seq": 3435, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 384, "seq": 3436, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 384, "seq": 3437, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 385, "seq": 3438, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 385, "seq": 3439, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 385, "seq": 3440, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 385, "seq": 3441, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 385, "seq": 3442, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 385, "seq": 3443, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 386, "seq": 3444, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 386, "seq": 3445, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 386, "seq": 3446, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 386, "seq": 3447, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 386, "seq": 3448, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 386, "seq": 3449, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 387, "seq": 3450, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 387, "seq": 3451, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 387, "seq": 3452, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 387, "seq": 3453, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 387, "seq": 3454, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 387, "seq": 3455, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 388, "seq": 3456, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 388, "seq": 3457, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 388, "seq": 3458, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 388, "seq": 3459, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 388, "seq": 3460, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 388, "seq": 3461, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 389, "seq": 3462, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 389, "seq": 3463, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 389, "seq": 3464, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 389, "seq": 3465, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 389, "seq": 3466, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 389, "seq": 3467, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 390, "seq": 3468, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 390, "seq": 3469, "type": "gather", "agent_ids": [2], "x": 62, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 390, "seq": 3470, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 390, "seq": 3471, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 390, "seq": 3472, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 390, "seq": 3473, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 391, "seq": 3474, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 391, "seq": 3475, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 391, "seq": 3476, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 391, "seq": 3477, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 391, "seq": 3478, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 391, "seq": 3479, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 392, "seq": 3480, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 392, "seq": 3481, "type": "move", "agent_ids": [2], "x": 63, "y": 1, "data": {}}
+{"tick": 392, "seq": 3482, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 392, "seq": 3483, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 392, "seq": 3484, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 392, "seq": 3485, "type": "gather", "agent_ids": [1], "x": 17, "y": 0, "data": {"resource": "food", "amount": 7}}
+{"tick": 393, "seq": 3486, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 393, "seq": 3487, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 393, "seq": 3488, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 393, "seq": 3489, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 393, "seq": 3490, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 393, "seq": 3491, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 394, "seq": 3492, "type": "move", "agent_ids": [1], "x": 19, "y": 0, "data": {}}
+{"tick": 394, "seq": 3493, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 394, "seq": 3494, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 394, "seq": 3495, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 394, "seq": 3496, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 394, "seq": 3497, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 395, "seq": 3498, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 395, "seq": 3499, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 395, "seq": 3500, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 395, "seq": 3501, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 395, "seq": 3502, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 395, "seq": 3503, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 396, "seq": 3504, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 396, "seq": 3505, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 396, "seq": 3506, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 396, "seq": 3507, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 396, "seq": 3508, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 396, "seq": 3509, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 397, "seq": 3510, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 397, "seq": 3511, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 397, "seq": 3512, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 397, "seq": 3513, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 397, "seq": 3514, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 397, "seq": 3515, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 398, "seq": 3516, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
+{"tick": 398, "seq": 3517, "type": "move", "agent_ids": [1], "x": 17, "y": 0, "data": {}}
+{"tick": 398, "seq": 3518, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 398, "seq": 3519, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 398, "seq": 3520, "type": "move", "agent_ids": [2], "x": 62, "y": 0, "data": {}}
+{"tick": 398, "seq": 3521, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 399, "seq": 3522, "type": "gather", "agent_ids": [3], "x": 9, "y": 2, "data": {"resource": "food", "amount": 1}}
+{"tick": 399, "seq": 3523, "type": "gather", "agent_ids": [6], "x": 48, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 399, "seq": 3524, "type": "gather", "agent_ids": [4], "x": 7, "y": 3, "data": {"resource": "food", "amount": 1}}
+{"tick": 399, "seq": 3525, "type": "move", "agent_ids": [1], "x": 18, "y": 0, "data": {}}
+{"tick": 399, "seq": 3526, "type": "move", "agent_ids": [2], "x": 62, "y": 1, "data": {}}
+{"tick": 399, "seq": 3527, "type": "gather", "agent_ids": [8], "x": 7, "y": 5, "data": {"resource": "food", "amount": 1}}
