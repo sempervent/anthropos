@@ -101,6 +101,7 @@ class Agent:
     intention: AgentIntention = field(default_factory=AgentIntention)
     offspring_count: int = 0
     last_decision_utilities: list[dict[str, float | str]] = field(default_factory=list)
+    last_decision_components: list[dict[str, object]] = field(default_factory=list)
     reproductive_eligibility: dict[str, bool | str] = field(default_factory=dict)
 
     @property
@@ -185,6 +186,8 @@ class Agent:
             base["activity_counts"] = dict(self.activity_counts)
             if self.last_decision_utilities:
                 base["last_decision_utilities"] = self.last_decision_utilities
+            if self.last_decision_components:
+                base["last_decision_components"] = self.last_decision_components
             if self.reproductive_eligibility:
                 base["reproductive_eligibility"] = self.reproductive_eligibility
         return base

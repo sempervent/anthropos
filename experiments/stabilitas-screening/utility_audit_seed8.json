@@ -1,0 +1,160 @@
+[
+  {
+    "label": "societas_legacy",
+    "ruleset": "societas_legacy",
+    "actions": {
+      "coop_gather": {
+        "candidates": 100,
+        "min": 0.1427,
+        "p50": 0.2845,
+        "max": 0.4108,
+        "selections": 0
+      },
+      "gather_food": {
+        "candidates": 100,
+        "min": 2.251,
+        "p50": 2.3335,
+        "max": 2.3995,
+        "selections": 0
+      },
+      "gather_fuel": {
+        "candidates": 100,
+        "min": 0.0141,
+        "p50": 0.0641,
+        "max": 0.1176,
+        "selections": 0
+      },
+      "move": {
+        "candidates": 100,
+        "min": 3.3219,
+        "p50": 11.2316,
+        "max": 61.3555,
+        "selections": 100
+      },
+      "rest": {
+        "candidates": 100,
+        "min": 0.483,
+        "p50": 0.5951,
+        "max": 0.6718,
+        "selections": 0
+      },
+      "transmit_knowledge": {
+        "candidates": 100,
+        "min": 0.0794,
+        "p50": 0.1807,
+        "max": 0.3,
+        "selections": 0
+      }
+    }
+  },
+  {
+    "label": "vita_experimental",
+    "ruleset": "vita_experimental",
+    "actions": {
+      "coop_gather": {
+        "candidates": 60,
+        "min": 0.1139,
+        "p50": 0.2843,
+        "max": 0.4368,
+        "selections": 0
+      },
+      "gather_food": {
+        "candidates": 60,
+        "min": 2.0679,
+        "p50": 2.2717,
+        "max": 2.3927,
+        "selections": 0
+      },
+      "gather_fuel": {
+        "candidates": 60,
+        "min": 0.0201,
+        "p50": 0.0544,
+        "max": 0.114,
+        "selections": 0
+      },
+      "move": {
+        "candidates": 60,
+        "min": 11.8931,
+        "p50": 18.1249,
+        "max": 40.1531,
+        "selections": 60
+      },
+      "rest": {
+        "candidates": 60,
+        "min": 0.3953,
+        "p50": 0.4896,
+        "max": 0.6706,
+        "selections": 0
+      },
+      "transmit_knowledge": {
+        "candidates": 60,
+        "min": 0.0807,
+        "p50": 0.189,
+        "max": 0.3109,
+        "selections": 0
+      }
+    }
+  },
+  {
+    "label": "normalized",
+    "ruleset": "normalized",
+    "actions": {
+      "coop_gather": {
+        "candidates": 78,
+        "min": 0.206,
+        "p50": 0.2949,
+        "max": 0.389,
+        "selections": 53
+      },
+      "exchange": {
+        "candidates": 47,
+        "min": 0.0024,
+        "p50": 0.0456,
+        "max": 0.0797,
+        "selections": 0
+      },
+      "gather_food": {
+        "candidates": 78,
+        "min": 0.0186,
+        "p50": 0.1819,
+        "max": 0.4165,
+        "selections": 14
+      },
+      "gather_fuel": {
+        "candidates": 32,
+        "min": 0.0032,
+        "p50": 0.0322,
+        "max": 0.0737,
+        "selections": 0
+      },
+      "move": {
+        "candidates": 78,
+        "min": 0.0787,
+        "p50": 0.1643,
+        "max": 0.3273,
+        "selections": 10
+      },
+      "reproduce": {
+        "candidates": 11,
+        "min": 0.0734,
+        "p50": 0.1545,
+        "max": 0.2966,
+        "selections": 0
+      },
+      "rest": {
+        "candidates": 3,
+        "min": 0.1617,
+        "p50": 0.3617,
+        "max": 0.3668,
+        "selections": 1
+      },
+      "transmit_knowledge": {
+        "candidates": 74,
+        "min": 0.1147,
+        "p50": 0.1943,
+        "max": 0.2851,
+        "selections": 0
+      }
+    }
+  }
+]
