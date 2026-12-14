@@ -1,0 +1,493 @@
+[
+  {
+    "label": "societas_legacy",
+    "seed": 1,
+    "decision_ruleset": "societas_legacy",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 0,
+    "max_generation": 0,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 49087,
+        "physiological_ok": 5298,
+        "resource_ok": 467,
+        "partner_mutually_eligible": 16,
+        "candidate_generated": 16,
+        "deaths": 100
+      }
+    }
+  },
+  {
+    "label": "vita_multigen",
+    "seed": 1,
+    "decision_ruleset": "vita_experimental",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 17,
+    "max_generation": 1,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 22907,
+        "physiological_ok": 2248,
+        "resource_ok": 110,
+        "partner_mutually_eligible": 71,
+        "candidate_generated": 71,
+        "candidate_won": 21,
+        "succeeded": 17,
+        "deaths": 45
+      },
+      "1": {
+        "births": 17,
+        "reproductive_age": 9962,
+        "deaths": 17
+      }
+    }
+  },
+  {
+    "label": "normalized_multigen",
+    "seed": 1,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 14,
+    "reproduction_successes": 48,
+    "max_generation": 3,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 22344,
+        "physiological_ok": 22344,
+        "resource_ok": 5226,
+        "partner_mutually_eligible": 4723,
+        "candidate_generated": 4723,
+        "candidate_won": 328,
+        "succeeded": 33,
+        "deaths": 45
+      },
+      "1": {
+        "births": 33,
+        "reproductive_age": 18486,
+        "physiological_ok": 18425,
+        "resource_ok": 2653,
+        "partner_mutually_eligible": 2290,
+        "candidate_generated": 2290,
+        "candidate_won": 40,
+        "succeeded": 11,
+        "deaths": 25
+      },
+      "2": {
+        "births": 11,
+        "reproductive_age": 6183,
+        "physiological_ok": 6164,
+        "resource_ok": 1505,
+        "partner_mutually_eligible": 1245,
+        "candidate_generated": 1245,
+        "candidate_won": 2,
+        "succeeded": 4,
+        "deaths": 8
+      },
+      "3": {
+        "births": 4,
+        "reproductive_age": 1087,
+        "physiological_ok": 1079,
+        "resource_ok": 30,
+        "partner_mutually_eligible": 22,
+        "candidate_generated": 22,
+        "deaths": 1
+      }
+    }
+  },
+  {
+    "label": "societas_legacy",
+    "seed": 8,
+    "decision_ruleset": "societas_legacy",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 0,
+    "max_generation": 0,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 49497,
+        "physiological_ok": 5297,
+        "resource_ok": 464,
+        "partner_mutually_eligible": 40,
+        "candidate_generated": 40,
+        "deaths": 100
+      }
+    }
+  },
+  {
+    "label": "vita_multigen",
+    "seed": 8,
+    "decision_ruleset": "vita_experimental",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 15,
+    "max_generation": 1,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 22432,
+        "physiological_ok": 2307,
+        "resource_ok": 123,
+        "partner_mutually_eligible": 74,
+        "candidate_generated": 74,
+        "candidate_won": 25,
+        "succeeded": 15,
+        "deaths": 45
+      },
+      "1": {
+        "births": 15,
+        "reproductive_age": 8790,
+        "deaths": 15
+      }
+    }
+  },
+  {
+    "label": "normalized_multigen",
+    "seed": 8,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 57,
+    "reproduction_successes": 100,
+    "max_generation": 5,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 21394,
+        "physiological_ok": 21394,
+        "resource_ok": 7658,
+        "partner_mutually_eligible": 7092,
+        "candidate_generated": 7092,
+        "candidate_won": 855,
+        "succeeded": 41,
+        "deaths": 45
+      },
+      "1": {
+        "births": 41,
+        "reproductive_age": 19925,
+        "physiological_ok": 19914,
+        "resource_ok": 5940,
+        "partner_mutually_eligible": 5596,
+        "candidate_generated": 5596,
+        "succeeded": 24,
+        "candidate_won": 615,
+        "deaths": 25
+      },
+      "2": {
+        "births": 24,
+        "reproductive_age": 9972,
+        "physiological_ok": 9964,
+        "resource_ok": 3510,
+        "partner_mutually_eligible": 3098,
+        "candidate_generated": 3098,
+        "succeeded": 14,
+        "candidate_won": 762,
+        "deaths": 7
+      },
+      "3": {
+        "births": 14,
+        "reproductive_age": 5771,
+        "physiological_ok": 5766,
+        "resource_ok": 1601,
+        "partner_mutually_eligible": 1503,
+        "candidate_generated": 1503,
+        "candidate_won": 180,
+        "succeeded": 15,
+        "deaths": 2
+      },
+      "4": {
+        "births": 15,
+        "reproductive_age": 4954,
+        "physiological_ok": 4954,
+        "resource_ok": 2422,
+        "partner_mutually_eligible": 2386,
+        "candidate_generated": 2386,
+        "succeeded": 6,
+        "candidate_won": 514
+      },
+      "5": {
+        "births": 6,
+        "reproductive_age": 2002,
+        "physiological_ok": 2002,
+        "resource_ok": 756,
+        "partner_mutually_eligible": 741,
+        "candidate_generated": 741,
+        "candidate_won": 134
+      }
+    }
+  },
+  {
+    "label": "societas_legacy",
+    "seed": 20,
+    "decision_ruleset": "societas_legacy",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 0,
+    "max_generation": 0,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 50171,
+        "physiological_ok": 5275,
+        "resource_ok": 473,
+        "partner_mutually_eligible": 39,
+        "candidate_generated": 39,
+        "deaths": 100
+      }
+    }
+  },
+  {
+    "label": "vita_multigen",
+    "seed": 20,
+    "decision_ruleset": "vita_experimental",
+    "termination": "tick_limit",
+    "final_population": 31,
+    "reproduction_successes": 49,
+    "max_generation": 4,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 21539,
+        "physiological_ok": 3923,
+        "resource_ok": 1249,
+        "partner_mutually_eligible": 1061,
+        "candidate_generated": 1061,
+        "candidate_won": 960,
+        "succeeded": 22,
+        "deaths": 45
+      },
+      "1": {
+        "births": 22,
+        "reproductive_age": 12309,
+        "physiological_ok": 926,
+        "resource_ok": 694,
+        "partner_mutually_eligible": 621,
+        "candidate_generated": 621,
+        "candidate_won": 619,
+        "succeeded": 12,
+        "deaths": 16
+      },
+      "2": {
+        "births": 12,
+        "reproductive_age": 5565,
+        "physiological_ok": 1067,
+        "resource_ok": 861,
+        "partner_mutually_eligible": 679,
+        "candidate_generated": 679,
+        "candidate_won": 678,
+        "succeeded": 7,
+        "deaths": 2
+      },
+      "3": {
+        "births": 7,
+        "reproductive_age": 2388,
+        "physiological_ok": 540,
+        "resource_ok": 426,
+        "partner_mutually_eligible": 368,
+        "candidate_generated": 368,
+        "candidate_won": 368,
+        "succeeded": 8
+      },
+      "4": {
+        "births": 8,
+        "reproductive_age": 2202
+      }
+    }
+  },
+  {
+    "label": "normalized_multigen",
+    "seed": 20,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 409,
+    "reproduction_successes": 653,
+    "max_generation": 17,
+    "juvenile_deaths": 0,
+    "by_generation": {
+      "0": {
+        "reproductive_age": 20077,
+        "physiological_ok": 20077,
+        "resource_ok": 14632,
+        "partner_mutually_eligible": 14232,
+        "candidate_generated": 14232,
+        "candidate_won": 2133,
+        "succeeded": 50,
+        "deaths": 45
+      },
+      "1": {
+        "births": 50,
+        "reproductive_age": 22507,
+        "physiological_ok": 22507,
+        "resource_ok": 14627,
+        "partner_mutually_eligible": 14226,
+        "candidate_generated": 14226,
+        "candidate_won": 2669,
+        "succeeded": 72,
+        "deaths": 34
+      },
+      "2": {
+        "births": 72,
+        "reproductive_age": 25617,
+        "physiological_ok": 25608,
+        "resource_ok": 15512,
+        "partner_mutually_eligible": 15130,
+        "candidate_generated": 15130,
+        "succeeded": 68,
+        "candidate_won": 3154,
+        "deaths": 29
+      },
+      "3": {
+        "births": 68,
+        "reproductive_age": 24395,
+        "physiological_ok": 24391,
+        "resource_ok": 13967,
+        "partner_mutually_eligible": 13584,
+        "candidate_generated": 13584,
+        "candidate_won": 2419,
+        "succeeded": 74,
+        "deaths": 27
+      },
+      "4": {
+        "births": 74,
+        "reproductive_age": 21922,
+        "physiological_ok": 21915,
+        "resource_ok": 11920,
+        "partner_mutually_eligible": 11357,
+        "candidate_generated": 11357,
+        "candidate_won": 1962,
+        "succeeded": 62,
+        "deaths": 22
+      },
+      "5": {
+        "births": 62,
+        "reproductive_age": 17291,
+        "physiological_ok": 17284,
+        "resource_ok": 9429,
+        "partner_mutually_eligible": 9016,
+        "candidate_generated": 9016,
+        "candidate_won": 1278,
+        "succeeded": 46,
+        "deaths": 13
+      },
+      "6": {
+        "births": 46,
+        "reproductive_age": 10580,
+        "physiological_ok": 10571,
+        "resource_ok": 6133,
+        "partner_mutually_eligible": 5835,
+        "candidate_generated": 5835,
+        "candidate_won": 852,
+        "succeeded": 42,
+        "deaths": 6
+      },
+      "7": {
+        "births": 42,
+        "reproductive_age": 8269,
+        "physiological_ok": 8268,
+        "resource_ok": 5442,
+        "partner_mutually_eligible": 5268,
+        "candidate_generated": 5268,
+        "succeeded": 43,
+        "candidate_won": 484
+      },
+      "8": {
+        "births": 43,
+        "reproductive_age": 9401,
+        "physiological_ok": 9398,
+        "resource_ok": 6191,
+        "partner_mutually_eligible": 6063,
+        "candidate_generated": 6063,
+        "candidate_won": 486,
+        "succeeded": 45
+      },
+      "9": {
+        "births": 45,
+        "reproductive_age": 10431,
+        "physiological_ok": 10387,
+        "resource_ok": 5713,
+        "partner_mutually_eligible": 5406,
+        "candidate_generated": 5406,
+        "candidate_won": 327,
+        "succeeded": 31
+      },
+      "10": {
+        "births": 31,
+        "reproductive_age": 8494,
+        "physiological_ok": 8268,
+        "resource_ok": 2615,
+        "partner_mutually_eligible": 2334,
+        "candidate_generated": 2334,
+        "candidate_won": 243,
+        "succeeded": 33
+      },
+      "11": {
+        "births": 33,
+        "reproductive_age": 8604,
+        "physiological_ok": 8313,
+        "resource_ok": 1352,
+        "partner_mutually_eligible": 1200,
+        "candidate_generated": 1200,
+        "candidate_won": 84,
+        "succeeded": 22
+      },
+      "12": {
+        "births": 22,
+        "reproductive_age": 3541,
+        "physiological_ok": 3432,
+        "resource_ok": 1160,
+        "partner_mutually_eligible": 1020,
+        "candidate_generated": 1020,
+        "candidate_won": 58,
+        "succeeded": 18
+      },
+      "13": {
+        "births": 18,
+        "reproductive_age": 2006,
+        "physiological_ok": 1967,
+        "succeeded": 21,
+        "resource_ok": 968,
+        "partner_mutually_eligible": 784,
+        "candidate_generated": 784,
+        "candidate_won": 66
+      },
+      "14": {
+        "births": 21,
+        "reproductive_age": 2091,
+        "physiological_ok": 2032,
+        "resource_ok": 498,
+        "partner_mutually_eligible": 393,
+        "candidate_generated": 393,
+        "succeeded": 16,
+        "candidate_won": 15
+      },
+      "15": {
+        "births": 16,
+        "reproductive_age": 722,
+        "physiological_ok": 712,
+        "resource_ok": 185,
+        "partner_mutually_eligible": 107,
+        "candidate_generated": 107,
+        "succeeded": 9,
+        "candidate_won": 8
+      },
+      "16": {
+        "births": 9,
+        "reproductive_age": 187,
+        "physiological_ok": 187,
+        "resource_ok": 89,
+        "partner_mutually_eligible": 39,
+        "candidate_generated": 39,
+        "succeeded": 1
+      },
+      "17": {
+        "births": 1,
+        "reproductive_age": 30,
+        "physiological_ok": 25
+      }
+    }
+  }
+]

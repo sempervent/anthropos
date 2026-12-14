@@ -1,0 +1,102 @@
+[
+  {
+    "seed": 101,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 57,
+    "reproduction_successes": 190,
+    "max_generation": 11,
+    "juvenile_deaths": 0,
+    "living_max_generation": 11
+  },
+  {
+    "seed": 102,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 259,
+    "reproduction_successes": 1194,
+    "max_generation": 23,
+    "juvenile_deaths": 0,
+    "living_max_generation": 23
+  },
+  {
+    "seed": 103,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 98,
+    "reproduction_successes": 446,
+    "max_generation": 10,
+    "juvenile_deaths": 0,
+    "living_max_generation": 10
+  },
+  {
+    "seed": 104,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 168,
+    "reproduction_successes": 702,
+    "max_generation": 20,
+    "juvenile_deaths": 0,
+    "living_max_generation": 20
+  },
+  {
+    "seed": 105,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 175,
+    "reproduction_successes": 711,
+    "max_generation": 12,
+    "juvenile_deaths": 0,
+    "living_max_generation": 12
+  },
+  {
+    "seed": 106,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 172,
+    "reproduction_successes": 586,
+    "max_generation": 14,
+    "juvenile_deaths": 0,
+    "living_max_generation": 14
+  },
+  {
+    "seed": 107,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 224,
+    "reproduction_successes": 864,
+    "max_generation": 18,
+    "juvenile_deaths": 0,
+    "living_max_generation": 18
+  },
+  {
+    "seed": 108,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 113,
+    "reproduction_successes": 506,
+    "max_generation": 15,
+    "juvenile_deaths": 0,
+    "living_max_generation": 15
+  },
+  {
+    "seed": 109,
+    "decision_ruleset": "normalized",
+    "termination": "tick_limit",
+    "final_population": 173,
+    "reproduction_successes": 682,
+    "max_generation": 18,
+    "juvenile_deaths": 0,
+    "living_max_generation": 18
+  },
+  {
+    "seed": 110,
+    "decision_ruleset": "normalized",
+    "termination": "extinction",
+    "final_population": 0,
+    "reproduction_successes": 62,
+    "max_generation": 4,
+    "juvenile_deaths": 0,
+    "living_max_generation": 0
+  }
+]

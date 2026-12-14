@@ -24,6 +24,7 @@ from anthropos.simulation.social import SocialGraph
 from anthropos.simulation.spatial import OccupancyGrid
 from anthropos.simulation.vita_demography import (
     apply_post_reproduction_drive,
+    developmental_stage,
     seeded_age_mortality,
     update_reproductive_drive,
 )
@@ -161,6 +162,7 @@ class Simulation:
         agent.current_action = ActionType.NONE
         self.occupancy.remove(agent.x, agent.y, agent.id)
         self.demographics.note_death(agent, self.tick)
+        self.reproduction_pipeline.inc_generation(agent.generation, "deaths")
         self.events.emit(
             self.tick,
             EventType.DEATH,
@@ -174,10 +176,15 @@ class Simulation:
         cfg = self.config.agents
         needs_fuel = self._needs_fuel()
         for agent in sorted(self._living(), key=lambda a: a.id):
-            if agent.food >= cfg.metabolism_food_per_tick:
-                agent.food -= cfg.metabolism_food_per_tick
-                self._accounting["consumed_food"] += cfg.metabolism_food_per_tick
-                self.demographics.consumed_food_total += cfg.metabolism_food_per_tick
+            food_tick_cost = cfg.metabolism_food_per_tick
+            stage = developmental_stage(agent, self.tick, self.config.demography)
+            if stage.value == "juvenile":
+                disc = self.config.demography.parental_investment.juvenile_metabolism_discount
+                food_tick_cost = max(0, int(food_tick_cost * (1.0 - disc)))
+            if food_tick_cost > 0 and agent.food >= food_tick_cost:
+                agent.food -= food_tick_cost
+                self._accounting["consumed_food"] += food_tick_cost
+                self.demographics.consumed_food_total += food_tick_cost
                 agent.energy = min(cfg.max_energy, agent.energy + 4)
             else:
                 agent.food = 0
@@ -476,6 +483,14 @@ class Simulation:
                 self.reproduction_pipeline.partner_accepted += 1
                 self.reproduction_pipeline.birth_site_ok += 1
                 self.reproduction_pipeline.succeeded += 1
+                self.reproduction_pipeline.inc_generation(child.generation, "births")
+                self.reproduction_pipeline.inc_generation(
+                    max(agent.generation, self.agents[choice.target].generation)
+                    if isinstance(choice.target, int)
+                    and self.agents.get(choice.target)
+                    else agent.generation,
+                    "succeeded",
+                )
                 self._pending_births.append(child)
                 interactions_used += 1
                 outcome = {"ok": True, "child_id": child.id}

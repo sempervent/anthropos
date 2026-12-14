@@ -293,9 +293,9 @@ class InteractionEngine:
             x=spawn[0],
             y=spawn[1],
             birth_tick=tick + 1,
-            energy=max(40, self.agent_cfg.max_energy // 2),
-            food=2,
-            fuel=1,
+            energy=max(50, self.agent_cfg.max_energy // 2),
+            food=4,
+            fuel=2,
             dispositions=child_disp,
             last_reproduction_tick=tick,
         )

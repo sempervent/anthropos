@@ -219,6 +219,8 @@ def apply_demography_preset(
 
     if preset == DemographyPreset.MULTIGENERATIONAL_REFERENCE:
         d.legacy_competitor_cap = True
+        d.development.juveniles_gather = True
+        d.parental_investment.juvenile_metabolism_discount = 0.35
         d.drive.enabled = True
         d.partner_seeking.enabled = True
         d.parental_investment.enabled = True
