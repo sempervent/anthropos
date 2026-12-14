@@ -67,7 +67,11 @@ class SocialGraph:
                 # evict weakest familiarity
                 weakest = min(agent_relationships.values(), key=lambda r: r.familiarity)
                 del agent_relationships[weakest.other_id]
-            rel = Relationship(other_id=other_id, created_tick=tick, trust=self.config.initial_trust)
+            rel = Relationship(
+                other_id=other_id,
+                created_tick=tick,
+                trust=self.config.initial_trust,
+            )
             agent_relationships[other_id] = rel
         rel.last_encounter_tick = tick
         rel.familiarity = min(1.0, rel.familiarity + self.config.familiarity_gain_encounter)
@@ -77,7 +81,11 @@ class SocialGraph:
         return rel
 
     def record_success(
-        self, agent_relationships: dict[int, Relationship], other_id: int, tick: int, amount: int = 0
+        self,
+        agent_relationships: dict[int, Relationship],
+        other_id: int,
+        tick: int,
+        amount: int = 0,
     ) -> None:
         rel = self.encounter(agent_relationships, other_id, tick, meaningful=True)
         rel.successful_interactions += 1

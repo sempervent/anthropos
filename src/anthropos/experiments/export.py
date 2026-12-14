@@ -71,7 +71,8 @@ def build_deterministic_payload(
     else:
         payload["snapshots"] = []
 
-    payload["final_state"] = sim.snapshot(detailed_agents=exp.detail_level == ExportDetailLevel.FULL)
+    detailed = exp.detail_level == ExportDetailLevel.FULL
+    payload["final_state"] = sim.snapshot(detailed_agents=detailed)
     if exp.separate_static_world:
         payload["final_state"].pop("terrain", None)
 

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from anthropos.models.config import AgentConfig, InteractionConfig, SimulationConfig
+from anthropos.models.decision import DecisionRuleset
+from anthropos.simulation import utility_norm
 from anthropos.simulation.agents import ActionType, Agent
 from anthropos.simulation.interactions import manhattan
 from anthropos.simulation.reproduction_helpers import (
@@ -134,11 +136,14 @@ class BehaviorEngine:
         eu = self._urgency_energy(agent)
         fu = self._urgency_food(agent)
         fl_u = self._urgency_fuel(agent, needs_fuel)
+        normalized = self.config.decision_ruleset == DecisionRuleset.NORMALIZED
 
-        # Rest
-        rest_u = eu * 1.1 + (1.0 - d.risk_tolerance) * 0.2
-        if agent.food <= self.agent_cfg.metabolism_food_per_tick * 2:
-            rest_u *= 0.55
+        if normalized:
+            rest_u = utility_norm.rest_utility(agent, self.agent_cfg, d.risk_tolerance)
+        else:
+            rest_u = eu * 1.1 + (1.0 - d.risk_tolerance) * 0.2
+            if agent.food <= self.agent_cfg.metabolism_food_per_tick * 2:
+                rest_u *= 0.55
         if agent.energy < self.agent_cfg.max_energy * 0.95:
             candidates.append(CandidateAction(ActionType.REST, rest_u))
 
@@ -153,11 +158,21 @@ class BehaviorEngine:
                 stage.value == "juvenile" and not self.demography.development.juveniles_gather
             )
         ):
-            gather_f = 0.45 + fu * 1.5 + eu * 0.35 + (1.0 - d.resource_conservation) * 0.1
+            if normalized:
+                gather_f = utility_norm.expected_gather_food_utility(
+                    agent, cell.food, self.agent_cfg
+                )
+            else:
+                gather_f = 0.45 + fu * 1.5 + eu * 0.35 + (1.0 - d.resource_conservation) * 0.1
             candidates.append(CandidateAction(ActionType.GATHER_FOOD, gather_f))
 
         if cell and cell.fuel > 0:
-            gather_fu = fl_u * 1.1 + d.resource_conservation * 0.05
+            if normalized:
+                gather_fu = utility_norm.expected_gather_fuel_utility(
+                    agent, cell.fuel, self.agent_cfg, needs_fuel
+                )
+            else:
+                gather_fu = fl_u * 1.1 + d.resource_conservation * 0.05
             candidates.append(CandidateAction(ActionType.GATHER_FUEL, gather_fu))
 
         # Move toward best known resource in perception
@@ -170,10 +185,15 @@ class BehaviorEngine:
             ncell = world.get_cell(px, py)
             if ncell is None or not ncell.passable:
                 continue
-            resource_score = pc["food"] * (0.5 + fu) + pc["fuel"] * (0.3 + fl_u)
             dist = abs(px - agent.x) + abs(py - agent.y)
-            move_u = resource_score / max(dist, 1) * (0.4 + d.curiosity * 0.6)
-            move_u -= self.agent_cfg.movement_energy_cost * 0.05
+            if normalized:
+                move_u = utility_norm.expected_move_utility(
+                    agent, px, py, world, self.agent_cfg, needs_fuel, d.curiosity
+                )
+            else:
+                resource_score = pc["food"] * (0.5 + fu) + pc["fuel"] * (0.3 + fl_u)
+                move_u = resource_score / max(dist, 1) * (0.4 + d.curiosity * 0.6)
+                move_u -= self.agent_cfg.movement_energy_cost * 0.05
             if move_u > best_move_u:
                 best_move_u = move_u
                 best_move = (px, py)
@@ -356,7 +376,7 @@ class BehaviorEngine:
         repro_cands = [c for c in candidates if c.action == ActionType.REPRODUCE]
         if (
             repro_cands
-            and self.demography.drive.enabled
+            and self.demography.legacy_competitor_cap
             and eu < 0.72
             and fu < 0.6
         ):

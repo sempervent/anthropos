@@ -56,7 +56,10 @@ class ReproductiveDriveConfig(BaseModel):
     )
     resource_security_energy_fraction: float = Field(default=0.55, ge=0.1, le=1.0)
     post_reproduction_reset_fraction: float = Field(
-        default=0.35, ge=0.0, le=1.0, description="Fraction of drive removed after successful birth."
+        default=0.35,
+        ge=0.0,
+        le=1.0,
+        description="Fraction of drive removed after successful birth.",
     )
     utility_weight: float = Field(
         default=0.55, ge=0.0, le=3.0, description="Additive utility contribution from drive."
@@ -89,10 +92,15 @@ class DevelopmentConfig(BaseModel):
     juvenile_max_age: int = Field(default=19, ge=0, le=500)
     reproductive_max_age: int | None = Field(
         default=None,
-        description="If set, adults older than this enter elder stage (still may reproduce if enabled).",
+        description=(
+            "If set, adults older than this enter elder stage (may still reproduce if enabled)."
+        ),
     )
     elders_reproduce: bool = Field(default=True)
-    juveniles_gather: bool = Field(default=False, description="If false, juveniles only rest/move lightly.")
+    juveniles_gather: bool = Field(
+        default=False,
+        description="If false, juveniles only rest/move lightly.",
+    )
 
 
 class AgeHazardConfig(BaseModel):
@@ -143,9 +151,15 @@ class VitaDemographyConfig(BaseModel):
         description="Extra food beyond reproduction_food_cost required per parent.",
     )
     pipeline_diagnostics: bool = Field(default=True)
+    legacy_competitor_cap: bool = Field(
+        default=False,
+        description="VITA experimental cap on competing utilities when reproduce is eligible.",
+    )
 
 
-def apply_demography_preset(cfg: VitaDemographyConfig, preset: DemographyPreset) -> VitaDemographyConfig:
+def apply_demography_preset(
+    cfg: VitaDemographyConfig, preset: DemographyPreset
+) -> VitaDemographyConfig:
     """Return a copy with preset overrides (does not change unrelated simulation fields)."""
     d = cfg.model_copy(deep=True)
     d.preset = preset
@@ -204,6 +218,7 @@ def apply_demography_preset(cfg: VitaDemographyConfig, preset: DemographyPreset)
         return d
 
     if preset == DemographyPreset.MULTIGENERATIONAL_REFERENCE:
+        d.legacy_competitor_cap = True
         d.drive.enabled = True
         d.partner_seeking.enabled = True
         d.parental_investment.enabled = True

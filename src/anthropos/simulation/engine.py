@@ -189,7 +189,9 @@ class Simulation:
                 else:
                     agent.energy -= cfg.cold_damage
             agent.energy = max(0, min(cfg.max_energy, agent.energy))
-            self.demographics.note_physiology(agent, cfg.max_energy // 4, cfg.metabolism_food_per_tick * 3)
+            self.demographics.note_physiology(
+                agent, cfg.max_energy // 4, cfg.metabolism_food_per_tick * 3
+            )
             if self.mechanisms.individual_learning:
                 self.learning.decay(agent.skills)
             if self.mechanisms.knowledge_sharing:
@@ -384,8 +386,9 @@ class Simulation:
             def accept_partner(p: Agent, initiator: Agent) -> bool:
                 util = p.dispositions.cooperation * 0.4 + p.dispositions.sociability * 0.2
                 if self.mechanisms.social_memory:
+                    recip_init = self.config.interactions.reciprocity_initial
                     util += self.social.trust_with(
-                        p.relationships, initiator.id, self.tick, self.config.interactions.reciprocity_initial
+                        p.relationships, initiator.id, self.tick, recip_init
                     ) * 0.3
                 return util > 0.35
 
@@ -503,7 +506,11 @@ class Simulation:
         ):
             agent.intention.clear()
             return
-        if agent.intention.is_active(self.tick) and agent.intention.kind == IntentionKind.SEEK_PARTNER:
+        seeking = (
+            agent.intention.is_active(self.tick)
+            and agent.intention.kind == IntentionKind.SEEK_PARTNER
+        )
+        if seeking:
             target = self.agents.get(agent.intention.target_agent_id or -1)
             if target is None or not target.alive:
                 agent.intention.clear()

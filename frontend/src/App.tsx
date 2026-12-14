@@ -51,28 +51,41 @@ export default function App() {
   }, [result])
 
   const selectedAgent: AgentSnap | null = useMemo(() => {
-    if (!currentSnapshot || selectedId === null) return null
-    const live = currentSnapshot.agents.find((a) => a.id === selectedId && a.alive)
-    if (live) return live
-    const last = [...snapshots]
+    if (!result || selectedId === null) return null
+    const snap = currentSnapshot
+    if (snap) {
+      const live = snap.agents.find((a) => a.id === selectedId && a.alive)
+      if (live) return live
+    }
+    const allSnaps = result.deterministic.snapshots ?? []
+    const last = [...allSnaps]
       .reverse()
       .flatMap((s) => s.agents)
       .find((a) => a.id === selectedId)
     return last ?? null
-  }, [currentSnapshot, selectedId, snapshots])
+  }, [result, currentSnapshot, selectedId])
 
   const birthHighlights = useMemo(() => {
-    return events
+    if (!result) return []
+    const evs = result.deterministic.events ?? []
+    return evs
       .filter((e) => e.type === 'birth' && e.tick <= playbackTick && e.x !== null && e.y !== null)
       .slice(-40)
       .map((e) => ({ x: e.x as number, y: e.y as number }))
-  }, [events, playbackTick])
+  }, [result, playbackTick])
 
-  const demographics = (result?.deterministic.metrics as { demographics?: Record<string, unknown> })
-    ?.demographics
-  const naturalHistory =
-    (result?.deterministic as { natural_history?: { text: string; tick: number }[] }).natural_history ??
-    []
+  const demographics = useMemo(() => {
+    if (!result?.deterministic.metrics) return undefined
+    const m = result.deterministic.metrics as { demographics?: Record<string, unknown> }
+    return m.demographics
+  }, [result])
+
+  const naturalHistory = useMemo(() => {
+    const det = result?.deterministic as
+      | { natural_history?: { text: string; tick: number }[] }
+      | undefined
+    return det?.natural_history ?? []
+  }, [result])
 
   const ticks = metrics.map((m) => m.tick)
 

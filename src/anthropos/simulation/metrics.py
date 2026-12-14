@@ -157,7 +157,9 @@ class MetricsCollector:
             living = [a for a in agents.values() if a.alive]
             if living:
                 skill_stats = {
-                    "mean_food_gather_skill": float(np.mean([a.skills.food_gather for a in living])),
+                    "mean_food_gather_skill": float(
+                        np.mean([a.skills.food_gather for a in living])
+                    ),
                     "mean_specialization_entropy": float(
                         np.mean(
                             [

@@ -10,12 +10,12 @@
 ## Commands
 
 ```bash
-uv sync --extra dev
-uv run pytest -q
-uv run ruff check src tests
+./scripts/verify.sh
 uv run anthropos run --scenario baseline --seed 42 --ticks 500 --output experiments/baseline-42
 cd frontend && npm install && npm run dev
 ```
+
+`./scripts/verify.sh` runs locked Python checks, frontend lint/typecheck/build/tests/e2e, compose config validation, and MkDocs strict build.
 
 ## Testing expectations
 
@@ -41,3 +41,10 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Experiment plans: `uv run anthropos plan --plan experiments/plans/vita-exp-a.json`.
 - Representative campaign: `uv run python scripts/vita_campaign.py`.
 - See `docs/vita.md` for drive equations, legacy compatibility, and campaign methodology.
+
+## Phase II-C (STABILITAS)
+
+- Progress log: `docs/development/stabilitas-progress.md`
+- Local quality gates: `./scripts/verify.sh`
+- Reference diagnostics: `uv run python scripts/stabilitas_reference.py`
+- Decision rulesets: `decision_ruleset` in config (`societas_legacy`, `vita_experimental`, `normalized`).

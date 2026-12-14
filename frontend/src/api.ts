@@ -56,5 +56,36 @@ export async function runExperiment(params: RunParams): Promise<ExperimentResult
     const detail = await r.text()
     throw new Error(detail || 'Experiment failed')
   }
-  return r.json()
+  const raw = (await r.json()) as ExperimentResult & {
+    deterministic: ExperimentResult['deterministic'] & {
+      world_static?: { terrain: string[][] }
+    }
+  }
+  return hydrateExperimentPayload(raw)
+}
+
+function hydrateExperimentPayload(
+  result: ExperimentResult & {
+    deterministic: ExperimentResult['deterministic'] & {
+      world_static?: { terrain: string[][] }
+    }
+  },
+): ExperimentResult {
+  const terrain = result.deterministic.world_static?.terrain
+  if (!terrain) {
+    return result
+  }
+  const attach = <S extends { terrain?: string[][] }>(snap: S): S & { terrain: string[][] } => ({
+    ...snap,
+    terrain: snap.terrain ?? terrain,
+  })
+  const det = result.deterministic
+  return {
+    ...result,
+    deterministic: {
+      ...det,
+      snapshots: (det.snapshots ?? []).map(attach),
+      final_state: attach(det.final_state),
+    },
+  }
 }

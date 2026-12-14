@@ -38,7 +38,9 @@ class CommunityAnalyzer:
             return 1.0
         return 0.0
 
-    def _build_edges(self, events: list[SimulationEvent], tick: int) -> dict[tuple[int, int], float]:
+    def _build_edges(
+        self, events: list[SimulationEvent], tick: int
+    ) -> dict[tuple[int, int], float]:
         edges: dict[tuple[int, int], float] = {}
         for e in events:
             if e.tick < tick - self.lookback_ticks or e.tick > tick:
@@ -52,7 +54,9 @@ class CommunityAnalyzer:
                     edges[key] = edges.get(key, 0.0) + w
         return edges
 
-    def detect(self, tick: int, living_ids: set[int], events: list[SimulationEvent]) -> CommunitySnapshot:
+    def detect(
+        self, tick: int, living_ids: set[int], events: list[SimulationEvent]
+    ) -> CommunitySnapshot:
         edges = self._build_edges(events, tick)
         parent: dict[int, int] = {a: a for a in living_ids}
 
@@ -92,7 +96,12 @@ class CommunityAnalyzer:
                 persistence[cid] = overlap
             else:
                 self.observational_events.append(
-                    {"tick": tick, "type": "community_formed", "community_id": cid, "size": len(comm)}
+                    {
+                        "tick": tick,
+                        "type": "community_formed",
+                        "community_id": cid,
+                        "size": len(comm),
+                    }
                 )
                 persistence[cid] = 0.0
 
@@ -103,7 +112,12 @@ class CommunityAnalyzer:
             )
 
         self._prev_members = new_prev
-        snap = CommunitySnapshot(tick=tick, communities=communities, community_ids=ids, persistence=persistence)
+        snap = CommunitySnapshot(
+            tick=tick,
+            communities=communities,
+            community_ids=ids,
+            persistence=persistence,
+        )
         self.history.append(snap)
         return snap
 

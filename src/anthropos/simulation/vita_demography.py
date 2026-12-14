@@ -15,7 +15,9 @@ if True:
     from anthropos.simulation.rng import SimulationRNG
 
 
-def developmental_stage(agent: Agent, tick: int, demography: VitaDemographyConfig) -> DevelopmentalStage:
+def developmental_stage(
+    agent: Agent, tick: int, demography: VitaDemographyConfig
+) -> DevelopmentalStage:
     age = tick - agent.birth_tick
     dev = demography.development
     if age <= dev.juvenile_max_age:

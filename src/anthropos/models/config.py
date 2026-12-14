@@ -7,6 +7,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field, model_validator
 
 from anthropos import SIMULATION_SCHEMA_VERSION
+from anthropos.models.decision import DecisionRuleset
 from anthropos.models.societas import (
     CommunityConfig,
     CooperationConfig,
@@ -155,6 +156,7 @@ class SimulationConfig(BaseModel):
 
     schema_version: str = Field(default=SIMULATION_SCHEMA_VERSION)
     model_ruleset: ModelRuleset = Field(default=ModelRuleset.PHASE2)
+    decision_ruleset: DecisionRuleset = Field(default=DecisionRuleset.SOCIETAS_LEGACY)
     demography: VitaDemographyConfig = Field(default_factory=VitaDemographyConfig)
     mechanisms: MechanismSwitches = Field(default_factory=MechanismSwitches)
     world: WorldConfig = Field(default_factory=WorldConfig)

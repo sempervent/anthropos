@@ -30,7 +30,7 @@ export function WorldCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || !snapshot) return
+    if (!canvas || !snapshot?.terrain?.length) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const { scale, offsetX, offsetY } = view

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from anthropos.models.config import ScenarioMeta, SimulationConfig
+from anthropos.models.decision import DecisionRuleset
 from anthropos.models.societas import ModelRuleset
 from anthropos.models.vita import (
     DemographyPreset,
@@ -16,7 +17,10 @@ def _base() -> SimulationConfig:
 
 
 def _vita_preset(preset: DemographyPreset) -> SimulationConfig:
-    cfg = SimulationConfig(model_ruleset=ModelRuleset.PHASE2_VITA)
+    cfg = SimulationConfig(
+        model_ruleset=ModelRuleset.PHASE2_VITA,
+        decision_ruleset=DecisionRuleset.VITA_EXPERIMENTAL,
+    )
     cfg.demography = apply_demography_preset(cfg.demography, preset)
     overrides = agent_overrides_for_preset(preset)
     if overrides:
@@ -26,7 +30,14 @@ def _vita_preset(preset: DemographyPreset) -> SimulationConfig:
         "fragmentation": 0.1,
     }
     if preset == DemographyPreset.MULTIGENERATIONAL_REFERENCE:
-        world_update.update({"width": 28, "height": 22, "resource_abundance": 1.5, "fragmentation": 0.05})
+        world_update.update(
+            {
+                "width": 28,
+                "height": 22,
+                "resource_abundance": 1.5,
+                "fragmentation": 0.05,
+            }
+        )
         cfg.demography.partner_seeking.move_priority_boost = 1.15
         cfg.demography.partner_seeking.max_pursuit_ticks = 28
     cfg.world = cfg.world.model_copy(update=world_update)
