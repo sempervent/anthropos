@@ -1,0 +1,111 @@
+[
+  {
+    "ticks": 200,
+    "seed": 42,
+    "final_population": 100,
+    "termination": "tick_limit",
+    "metrics_deaths": 0,
+    "death_causes": {
+      "starvation": 0,
+      "cold": 0,
+      "aging": 0,
+      "exhaustion": 0,
+      "capacity": 0
+    },
+    "demographics": {
+      "births_by_generation": {},
+      "deaths_by_cause": {},
+      "deaths_by_generation": {},
+      "ages_at_death": {},
+      "reproduction_attempts": 0,
+      "reproduction_successes": 0,
+      "rejection_reasons": {},
+      "birth_placement_failures": 0,
+      "ticks_below_critical_energy": 5464,
+      "ticks_below_critical_food": 17560,
+      "founder_deaths": 0,
+      "descendant_deaths": 0,
+      "mean_partners_nearby_when_repro_considered": 0.0,
+      "food_acquired": 3337,
+      "food_consumed": 3991
+    }
+  },
+  {
+    "ticks": 500,
+    "seed": 42,
+    "final_population": 57,
+    "termination": "tick_limit",
+    "metrics_deaths": 43,
+    "death_causes": {
+      "starvation": 0,
+      "cold": 0,
+      "aging": 43,
+      "exhaustion": 0,
+      "capacity": 0
+    },
+    "demographics": {
+      "births_by_generation": {},
+      "deaths_by_cause": {
+        "aging": 43
+      },
+      "deaths_by_generation": {
+        "0": 43
+      },
+      "ages_at_death": {
+        "mean": 600.0,
+        "median": 600.0,
+        "count": 43
+      },
+      "reproduction_attempts": 0,
+      "reproduction_successes": 0,
+      "rejection_reasons": {},
+      "birth_placement_failures": 0,
+      "ticks_below_critical_energy": 16343,
+      "ticks_below_critical_food": 41491,
+      "founder_deaths": 43,
+      "descendant_deaths": 0,
+      "mean_partners_nearby_when_repro_considered": 0.0,
+      "food_acquired": 10019,
+      "food_consumed": 10929
+    }
+  },
+  {
+    "ticks": 1000,
+    "seed": 42,
+    "final_population": 0,
+    "termination": "extinction",
+    "metrics_deaths": 100,
+    "death_causes": {
+      "starvation": 0,
+      "cold": 0,
+      "aging": 100,
+      "exhaustion": 0,
+      "capacity": 0
+    },
+    "demographics": {
+      "births_by_generation": {},
+      "deaths_by_cause": {
+        "aging": 100
+      },
+      "deaths_by_generation": {
+        "0": 100
+      },
+      "ages_at_death": {
+        "mean": 600.0,
+        "median": 600.0,
+        "count": 100
+      },
+      "reproduction_attempts": 0,
+      "reproduction_successes": 0,
+      "rejection_reasons": {},
+      "birth_placement_failures": 0,
+      "ticks_below_critical_energy": 17313,
+      "ticks_below_critical_food": 43961,
+      "founder_deaths": 100,
+      "descendant_deaths": 0,
+      "mean_partners_nearby_when_repro_considered": 0.0,
+      "food_acquired": 10649,
+      "food_consumed": 11526
+    }
+  }
+]

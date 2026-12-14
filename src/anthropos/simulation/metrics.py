@@ -137,7 +137,36 @@ class MetricsCollector:
         self.series.append(point)
         return point
 
-    def summary(self) -> dict[str, Any]:
+    def summary(self, **context: Any) -> dict[str, Any]:
+        social_stats: dict[str, Any] = {}
+        agents: dict[int, Agent] | None = context.get("agents")
+        mechanisms = context.get("mechanisms")
+        learning = context.get("learning")
+        if agents and mechanisms and getattr(mechanisms, "social_memory", False):
+            living = [a for a in agents.values() if a.alive]
+            rel_counts = [len(a.relationships) for a in living]
+            trusts: list[float] = []
+            for a in living:
+                trusts.extend(r.trust for r in a.relationships.values())
+            social_stats = {
+                "mean_relationship_count": float(np.mean(rel_counts)) if rel_counts else 0.0,
+                "mean_trust": float(np.mean(trusts)) if trusts else None,
+            }
+        skill_stats: dict[str, Any] = {}
+        if agents and mechanisms and getattr(mechanisms, "individual_learning", False) and learning:
+            living = [a for a in agents.values() if a.alive]
+            if living:
+                skill_stats = {
+                    "mean_food_gather_skill": float(np.mean([a.skills.food_gather for a in living])),
+                    "mean_specialization_entropy": float(
+                        np.mean(
+                            [
+                                learning.specialization_entropy(a.activity_counts) or 0.0
+                                for a in living
+                            ]
+                        )
+                    ),
+                }
         return {
             "points": self.series,
             "final": self.series[-1] if self.series else {},
@@ -146,4 +175,6 @@ class MetricsCollector:
             "death_causes": self.death_causes,
             "exchange_success": self.exchange_success,
             "share_events": self.share_events,
+            "social": social_stats,
+            "skills": skill_stats,
         }

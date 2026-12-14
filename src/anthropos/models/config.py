@@ -3,10 +3,23 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
 from anthropos import SIMULATION_SCHEMA_VERSION
+from anthropos.models.societas import (
+    CommunityConfig,
+    CooperationConfig,
+    ExportConfig,
+    ExportDetailLevel,
+    KnowledgeConfig,
+    LearningConfig,
+    MechanismSwitches,
+    ModelRuleset,
+    SocialConfig,
+    mechanisms_for_ruleset,
+)
 
 
 class TerrainType(StrEnum):
@@ -125,6 +138,7 @@ class RunConfig(BaseModel):
     event_retention: int = Field(default=10_000, ge=100, le=1_000_000)
     decision_trace_agents: list[int] = Field(default_factory=list)
     stop_on_extinction: bool = True
+    export: ExportConfig = Field(default_factory=ExportConfig)
 
 
 class APIConstraints(BaseModel):
@@ -141,11 +155,24 @@ class SimulationConfig(BaseModel):
     """Full simulation configuration."""
 
     schema_version: str = Field(default=SIMULATION_SCHEMA_VERSION)
+    model_ruleset: ModelRuleset = Field(default=ModelRuleset.PHASE2)
+    mechanisms: MechanismSwitches = Field(default_factory=MechanismSwitches)
     world: WorldConfig = Field(default_factory=WorldConfig)
     agents: AgentConfig = Field(default_factory=AgentConfig)
     interactions: InteractionConfig = Field(default_factory=InteractionConfig)
+    social: SocialConfig = Field(default_factory=SocialConfig)
+    learning: LearningConfig = Field(default_factory=LearningConfig)
+    knowledge: KnowledgeConfig = Field(default_factory=KnowledgeConfig)
+    cooperation: CooperationConfig = Field(default_factory=CooperationConfig)
+    communities: CommunityConfig = Field(default_factory=CommunityConfig)
     run: RunConfig = Field(default_factory=RunConfig)
     scenario: str | None = None
+
+    @model_validator(mode="after")
+    def apply_ruleset_switches(self) -> SimulationConfig:
+        if self.model_ruleset == ModelRuleset.PHASE1_LEGACY:
+            self.mechanisms = mechanisms_for_ruleset(ModelRuleset.PHASE1_LEGACY)
+        return self
 
     def clamp_for_api(self, limits: APIConstraints | None = None) -> SimulationConfig:
         lim = limits or APIConstraints()

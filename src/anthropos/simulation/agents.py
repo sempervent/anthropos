@@ -6,6 +6,10 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from anthropos.simulation.knowledge import KnowledgeEntry
+from anthropos.simulation.learning import Skills
+from anthropos.simulation.social import Relationship
+
 
 class ActionType(StrEnum):
     REST = "rest"
@@ -15,6 +19,8 @@ class ActionType(StrEnum):
     SHARE = "share"
     EXCHANGE = "exchange"
     REPRODUCE = "reproduce"
+    COOP_GATHER = "coop_gather"
+    TRANSMIT_KNOWLEDGE = "transmit_knowledge"
     NONE = "none"
 
 
@@ -82,8 +88,14 @@ class Agent:
     )
     last_reproduction_tick: int = -10_000
     reciprocity: dict[int, float] = field(default_factory=dict)
+    relationships: dict[int, Relationship] = field(default_factory=dict)
+    knowledge: list[KnowledgeEntry] = field(default_factory=list)
+    skills: Skills = field(default_factory=Skills)
+    activity_counts: dict[str, int] = field(default_factory=dict)
+    learned_proficiency_fraction: float = 0.0
     memory: list[MemoryEntry] = field(default_factory=list)
     recent_actions: list[str] = field(default_factory=list)
+    is_founder: bool = False
 
     @property
     def age(self) -> int:
@@ -99,15 +111,20 @@ class Agent:
         if len(self.memory) > capacity:
             self.memory = self.memory[-capacity:]
 
-    def reciprocity_with(self, other_id: int, default: float) -> float:
+    def reciprocity_with(self, other_id: int, default: float, social_memory: bool = False) -> float:
+        if social_memory and other_id in self.relationships:
+            return self.relationships[other_id].trust
         return self.reciprocity.get(other_id, default)
 
     def update_reciprocity(self, other_id: int, delta: float, default: float) -> None:
         base = self.reciprocity_with(other_id, default)
         self.reciprocity[other_id] = max(0.0, min(1.0, base + delta))
 
-    def snapshot_dict(self, tick: int) -> dict[str, Any]:
-        return {
+    def note_activity(self, action: str) -> None:
+        self.activity_counts[action] = self.activity_counts.get(action, 0) + 1
+
+    def snapshot_dict(self, tick: int, detailed: bool = True) -> dict[str, Any]:
+        base = {
             "id": self.id,
             "parent_ids": list(self.parent_ids),
             "generation": self.generation,
@@ -123,4 +140,38 @@ class Agent:
             "death_cause": self.death_cause.value if self.death_cause else None,
             "current_action": self.current_action.value,
             "dispositions": self.dispositions.as_dict(),
+            "is_founder": self.is_founder,
+            "learned_proficiency_fraction": round(self.learned_proficiency_fraction, 4),
         }
+        if detailed:
+            base["skills"] = self.skills.as_dict()
+            base["relationships"] = [
+                {
+                    "other_id": r.other_id,
+                    "familiarity": round(r.familiarity, 4),
+                    "trust": round(r.trust, 4),
+                    "successful_interactions": r.successful_interactions,
+                    "failed_interactions": r.failed_interactions,
+                    "resources_given": r.resources_given,
+                    "resources_received": r.resources_received,
+                    "last_encounter_tick": r.last_encounter_tick,
+                    "last_meaningful_tick": r.last_meaningful_tick,
+                    "created_tick": r.created_tick,
+                }
+                for r in sorted(self.relationships.values(), key=lambda x: x.other_id)
+            ]
+            base["knowledge"] = [
+                {
+                    "resource_type": k.resource_type,
+                    "x": k.x,
+                    "y": k.y,
+                    "abundance_est": k.abundance_est,
+                    "observation_tick": k.observation_tick,
+                    "source": k.source,
+                    "source_agent_id": k.source_agent_id,
+                    "confidence": round(k.confidence, 4),
+                }
+                for k in self.knowledge
+            ]
+            base["activity_counts"] = dict(self.activity_counts)
+        return base

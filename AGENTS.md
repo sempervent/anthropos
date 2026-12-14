@@ -27,3 +27,9 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Distinguish modeled mechanisms from emergent observations.
 - Do not hardcode civilization outcomes or present them as discoveries.
 - Report population-cap and extinction as operational conditions, not ecological laws.
+
+## Phase II
+
+- Schema `2.0.0`; use `model_ruleset: phase1_legacy` for mechanism-off comparisons.
+- Prefer `ExportDetailLevel.SUMMARY` for batch campaigns.
+- Run `uv run python scripts/phase2_campaign.py` and `scripts/demographic_investigation.py`.

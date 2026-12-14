@@ -1,0 +1,3 @@
+tick 200 {'seed': 42, 'ticks': 200, 'final_tick': 200, 'pop': 100, 'deaths': 0, 'births': 0, 'term': 'tick_limit', 'world_food': 79308}
+tick 500 {'seed': 42, 'ticks': 500, 'final_tick': 500, 'pop': 57, 'deaths': 43, 'births': 0, 'term': 'tick_limit', 'world_food': 79426}
+seeds500 [40, 48, 48, 47, 52, 62, 47, 46, 57, 49]

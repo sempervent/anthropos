@@ -6,7 +6,9 @@ from typing import TYPE_CHECKING
 
 from anthropos.models.config import AgentConfig, InteractionConfig
 from anthropos.simulation.agents import Agent, Dispositions
+from anthropos.simulation.demographics import DemographicsCollector, RejectionReason
 from anthropos.simulation.events import EventLog, EventType
+from anthropos.simulation.spatial import OccupancyGrid
 
 if TYPE_CHECKING:
     from anthropos.simulation.rng import SimulationRNG
@@ -179,15 +181,35 @@ class InteractionEngine:
         parent_a: Agent,
         parent_b_id: int,
         agents: dict[int, Agent],
-        occupied: set[tuple[int, int]],
+        occupancy: OccupancyGrid,
         living_count: int,
+        demographics: DemographicsCollector,
+        genetic_inheritance: bool,
     ) -> Agent | None:
         parent_b = agents.get(parent_b_id)
-        if parent_b is None or not parent_b.alive:
+        if parent_b is None:
+            demographics.note_reproduction_failure(RejectionReason.PARTNER_MISSING)
+            return None
+        if not parent_b.alive:
+            demographics.note_reproduction_failure(RejectionReason.PARTNER_DEAD)
             return None
         if manhattan(parent_a.x, parent_a.y, parent_b.x, parent_b.y) > 1:
+            demographics.note_reproduction_failure(RejectionReason.NOT_ADJACENT)
+            return None
+        if tick - parent_a.birth_tick < self.agent_cfg.reproduction_min_age:
+            demographics.note_reproduction_failure(RejectionReason.TOO_YOUNG)
+            return None
+        if tick - parent_b.birth_tick < self.agent_cfg.reproduction_min_age:
+            demographics.note_reproduction_failure(RejectionReason.PARTNER_INELIGIBLE)
+            return None
+        if tick - parent_a.last_reproduction_tick < self.agent_cfg.reproduction_cooldown:
+            demographics.note_reproduction_failure(RejectionReason.COOLDOWN)
+            return None
+        if tick - parent_b.last_reproduction_tick < self.agent_cfg.reproduction_cooldown:
+            demographics.note_reproduction_failure(RejectionReason.COOLDOWN)
             return None
         if living_count >= self.agent_cfg.max_population:
+            demographics.note_reproduction_failure(RejectionReason.POPULATION_CAP)
             self.events.emit(
                 tick,
                 EventType.POPULATION_CAP,
@@ -198,18 +220,41 @@ class InteractionEngine:
             )
             return None
         if parent_a.food < self.agent_cfg.reproduction_food_cost + 1:
+            demographics.note_reproduction_failure(RejectionReason.LOW_FOOD)
             return None
         if parent_a.fuel < self.agent_cfg.reproduction_fuel_cost:
+            demographics.note_reproduction_failure(RejectionReason.LOW_FUEL)
             return None
         if parent_b.food < self.agent_cfg.reproduction_food_cost + 1:
+            demographics.note_reproduction_failure(RejectionReason.LOW_FOOD)
             return None
         if parent_b.fuel < self.agent_cfg.reproduction_fuel_cost:
+            demographics.note_reproduction_failure(RejectionReason.LOW_FUEL)
             return None
         if parent_a.energy < self.agent_cfg.reproduction_energy_threshold:
+            demographics.note_reproduction_failure(RejectionReason.LOW_ENERGY)
             return None
         if parent_b.energy < self.agent_cfg.reproduction_energy_threshold:
+            demographics.note_reproduction_failure(RejectionReason.LOW_ENERGY)
             return None
 
+        mid_x = (parent_a.x + parent_b.x) // 2
+        mid_y = (parent_a.y + parent_b.y) // 2
+        sites = occupancy.birth_sites_near(mid_x, mid_y, radius=2)
+        if not sites:
+            demographics.note_reproduction_failure(RejectionReason.NO_BIRTH_SITE)
+            demographics.note_birth_placement_failure()
+            self.events.emit(
+                tick,
+                EventType.REPRODUCTION_REJECTED,
+                [parent_a.id, parent_b.id],
+                parent_a.x,
+                parent_a.y,
+                {"reason": RejectionReason.NO_BIRTH_SITE.value},
+            )
+            return None
+
+        spawn = sites[0]
         parent_a.food -= self.agent_cfg.reproduction_food_cost
         parent_a.fuel -= self.agent_cfg.reproduction_fuel_cost
         parent_a.energy -= self.agent_cfg.reproduction_energy_cost
@@ -219,16 +264,13 @@ class InteractionEngine:
         parent_a.last_reproduction_tick = tick
         parent_b.last_reproduction_tick = tick
 
-        spawn = (parent_a.x, parent_a.y)
-        for pos in [(parent_a.x, parent_a.y), (parent_b.x, parent_b.y)]:
-            for n in [pos]:
-                if n not in occupied:
-                    spawn = n
-                    break
-
         child_id = self._next_agent_id
         self._next_agent_id += 1
         gen = max(parent_a.generation, parent_b.generation) + 1
+        if genetic_inheritance:
+            child_disp = self.inherit_dispositions(parent_a.dispositions, parent_b.dispositions)
+        else:
+            child_disp = Dispositions(0.5, 0.5, 0.5, 0.5, 0.5)
         child = Agent(
             id=child_id,
             parent_ids=(parent_a.id, parent_b.id),
@@ -239,9 +281,10 @@ class InteractionEngine:
             energy=max(40, self.agent_cfg.max_energy // 2),
             food=2,
             fuel=1,
-            dispositions=self.inherit_dispositions(parent_a.dispositions, parent_b.dispositions),
+            dispositions=child_disp,
             last_reproduction_tick=tick,
         )
+        demographics.note_reproduction_success(gen)
         self.events.emit(
             tick,
             EventType.BIRTH,

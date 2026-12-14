@@ -37,6 +37,8 @@ class BehaviorEngine:
         self.config = config
         self.agent_cfg: AgentConfig = config.agents
         self.inter_cfg: InteractionConfig = config.interactions
+        self.mech = config.mechanisms
+        self.social_cfg = config.social
         self.rng = rng
         self.traces: list[DecisionRecord] = []
         self._trace_ids = set(config.run.decision_trace_agents)
@@ -149,7 +151,11 @@ class BehaviorEngine:
             for other in sorted(nearby_agents, key=lambda a: a.id):
                 if other.id == agent.id or not other.alive:
                     continue
-                recip = agent.reciprocity_with(other.id, self.inter_cfg.reciprocity_initial)
+                recip = agent.reciprocity_with(
+                    other.id, self.inter_cfg.reciprocity_initial, self.mech.social_memory
+                )
+                if self.mech.kin_preference and agent.parent_ids and other.id in agent.parent_ids:
+                    recip += self.social_cfg.kin_preference_weight
                 share_u = (
                     d.cooperation * 0.5
                     + d.sociability * 0.3
@@ -172,7 +178,7 @@ class BehaviorEngine:
                 needs_fuel_self = agent.fuel < 4
                 if has_food_surplus and needs_fuel_self and other.fuel > 4:
                     ex_u = d.cooperation * 0.3 + agent.reciprocity_with(
-                        other.id, self.inter_cfg.reciprocity_initial
+                        other.id, self.inter_cfg.reciprocity_initial, self.mech.social_memory
                     ) * 0.3
                     candidates.append(
                         CandidateAction(
@@ -211,6 +217,28 @@ class BehaviorEngine:
                 candidates.append(
                     CandidateAction(ActionType.REPRODUCE, repro_u, target=partner.id)
                 )
+
+        if (
+            can_interact
+            and self.mech.cooperative_gathering
+            and self.config.cooperation.enabled
+            and nearby_agents
+        ):
+            partner = nearby_agents[0]
+            coop_u = d.cooperation * 0.35 + d.sociability * 0.25
+            candidates.append(CandidateAction(ActionType.COOP_GATHER, coop_u, target=partner.id))
+
+        if (
+            can_interact
+            and self.mech.knowledge_sharing
+            and agent.knowledge
+            and nearby_agents
+        ):
+            partner = nearby_agents[0]
+            know_u = d.sociability * 0.2 + d.cooperation * 0.15
+            candidates.append(
+                CandidateAction(ActionType.TRANSMIT_KNOWLEDGE, know_u, target=partner.id)
+            )
 
         if not candidates:
             candidates.append(CandidateAction(ActionType.REST, 0.1))

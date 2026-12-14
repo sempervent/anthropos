@@ -177,6 +177,38 @@ button:disabled {
   margin-top: 1rem;
 }
 
+.inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.inspector-tabs button {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.45rem;
+}
+
+.inspector-tabs button.active {
+  border-color: #c9a067;
+}
+
+.inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.inspector-tabs button {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.45rem;
+}
+
+.inspector-tabs button.active {
+  border-color: #c9a067;
+}
+
 .inspector dl {
   display: grid;
   grid-template-columns: 8rem 1fr;

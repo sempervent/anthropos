@@ -1,0 +1,962 @@
+[
+  {
+    "variant": "A_phase2_hardening_only",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "A_phase1_legacy_ruleset",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "B_memory_on",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "B_memory_off",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "C_learning_on",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "C_learning_off",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "D_parental_on",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "D_parental_off",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "E_fragmented",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 55.6,
+      "median": 56.0,
+      "stdev": 4.82078831727758,
+      "values": [
+        57,
+        52,
+        63,
+        58,
+        55,
+        61,
+        48,
+        53,
+        60,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 6.2,
+      "values": [
+        18,
+        4,
+        15,
+        11,
+        3,
+        0,
+        1,
+        7,
+        3,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "E_connected",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "F_coop_disabled",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "F_coop_no_bonus",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "F_coop_with_bonus",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "demographic_baseline_500",
+    "ticks": 500,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 49.6,
+      "median": 48.0,
+      "stdev": 5.817215828899595,
+      "values": [
+        40,
+        48,
+        48,
+        47,
+        52,
+        62,
+        47,
+        46,
+        57,
+        49
+      ]
+    },
+    "deaths": {
+      "mean": 50.5,
+      "values": [
+        60,
+        52,
+        52,
+        53,
+        48,
+        39,
+        53,
+        54,
+        43,
+        51
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 0.0
+  },
+  {
+    "variant": "demographic_baseline_1000",
+    "ticks": 1000,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "population": {
+      "mean": 0,
+      "median": 0.0,
+      "stdev": 0.0,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "deaths": {
+      "mean": 100.1,
+      "values": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        101,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "reproduction_success": {
+      "mean": 0.1,
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "extinction_rate": 1.0
+  }
+]

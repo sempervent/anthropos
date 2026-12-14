@@ -7,10 +7,17 @@ from typing import Any
 from anthropos.models.config import SimulationConfig, TerminationReason
 from anthropos.simulation.agents import ActionType, Agent, DeathCause, Dispositions
 from anthropos.simulation.behavior import BehaviorEngine
+from anthropos.simulation.communities import CommunityAnalyzer
+from anthropos.simulation.cooperation import CooperationEngine
+from anthropos.simulation.demographics import DemographicsCollector
 from anthropos.simulation.events import EventLog, EventType
 from anthropos.simulation.interactions import InteractionEngine
+from anthropos.simulation.knowledge import KnowledgeStore
+from anthropos.simulation.learning import LearningSystem
 from anthropos.simulation.metrics import MetricsCollector
 from anthropos.simulation.rng import SimulationRNG
+from anthropos.simulation.social import SocialGraph
+from anthropos.simulation.spatial import OccupancyGrid
 from anthropos.simulation.world import World
 
 
@@ -30,11 +37,22 @@ class Simulation:
         self.world = World(config.world, self.rng.world)
         self.agents: dict[int, Agent] = {}
         self.events = EventLog(config.run.event_retention)
-        self.metrics = MetricsCollector(config.run.metrics_interval)
+        self.metrics_collector = MetricsCollector(config.run.metrics_interval)
         self.behavior = BehaviorEngine(config, self.rng)
         self.interactions = InteractionEngine(
             config.agents, config.interactions, self.rng, self.events
         )
+        self.occupancy = OccupancyGrid(self.world)
+        self.demographics = DemographicsCollector()
+        self.social = SocialGraph(config.social)
+        self.learning = LearningSystem(config.learning)
+        self.knowledge = KnowledgeStore(config.knowledge)
+        self.cooperation = CooperationEngine(config.cooperation, config.agents, self.events)
+        self.communities = CommunityAnalyzer(
+            edge_threshold=config.communities.edge_threshold,
+            lookback_ticks=config.communities.lookback_ticks,
+        )
+        self.mechanisms = config.mechanisms
         self.tick = 0
         self.termination: TerminationReason | None = None
         self._snapshots: list[dict[str, Any]] = []
@@ -89,7 +107,9 @@ class Simulation:
                 food=cfg.metabolism_food_per_tick * 10,
                 fuel=max(8, cfg.metabolism_fuel_per_tick * 6),
                 dispositions=d,
+                is_founder=True,
             )
+            self.occupancy.place(next_id, x, y)
             self.agents[next_id] = agent
             next_id += 1
         self.interactions.set_next_id(next_id)
@@ -98,8 +118,8 @@ class Simulation:
     def _living(self) -> list[Agent]:
         return [a for a in self.agents.values() if a.alive]
 
-    def _occupied_positions(self) -> set[tuple[int, int]]:
-        return {(a.x, a.y) for a in self._living()}
+    def _living_positions(self) -> dict[int, tuple[int, int]]:
+        return {a.id: (a.x, a.y) for a in self._living()}
 
     def _needs_fuel(self) -> bool:
         exposure = self.config.world.environmental_exposure
@@ -116,6 +136,8 @@ class Simulation:
         agent.death_tick = self.tick
         agent.death_cause = cause
         agent.current_action = ActionType.NONE
+        self.occupancy.remove(agent.x, agent.y, agent.id)
+        self.demographics.note_death(agent, self.tick)
         self.events.emit(
             self.tick,
             EventType.DEATH,
@@ -132,6 +154,7 @@ class Simulation:
             if agent.food >= cfg.metabolism_food_per_tick:
                 agent.food -= cfg.metabolism_food_per_tick
                 self._accounting["consumed_food"] += cfg.metabolism_food_per_tick
+                self.demographics.consumed_food_total += cfg.metabolism_food_per_tick
                 agent.energy = min(cfg.max_energy, agent.energy + 4)
             else:
                 agent.food = 0
@@ -143,6 +166,11 @@ class Simulation:
                 else:
                     agent.energy -= cfg.cold_damage
             agent.energy = max(0, min(cfg.max_energy, agent.energy))
+            self.demographics.note_physiology(agent, cfg.max_energy // 4, cfg.metabolism_food_per_tick * 3)
+            if self.mechanisms.individual_learning:
+                self.learning.decay(agent.skills)
+            if self.mechanisms.knowledge_sharing:
+                self.knowledge.decay(agent.knowledge, self.tick)
             if self.tick - agent.birth_tick >= cfg.age_max:
                 self._kill(agent, DeathCause.AGING)
             elif agent.energy <= 0:
@@ -170,16 +198,25 @@ class Simulation:
             tx, ty = choice.target
             if (tx, ty) not in self.world.passable_neighbors(agent.x, agent.y):
                 outcome = {"ok": False, "reason": "invalid_move"}
-            elif (tx, ty) in self._occupied_positions() and (tx, ty) != (agent.x, agent.y):
+            elif self.occupancy.is_occupied(tx, ty):
                 outcome = {"ok": False, "reason": "occupied"}
             else:
                 cell = self.world.get_cell(tx, ty)
                 if cell and cell.passable:
-                    cost = cell.movement_cost + cfg.movement_energy_cost
+                    move_mod = (
+                        self.learning.move_cost_modifier(agent.skills)
+                        if self.mechanisms.individual_learning
+                        else 1.0
+                    )
+                    cost = int((cell.movement_cost + cfg.movement_energy_cost) * move_mod)
                     if agent.energy > cost:
-                        agent.energy -= cost
-                        agent.x, agent.y = tx, ty
-                        outcome = {"ok": True, "x": tx, "y": ty}
+                        if self.occupancy.move(agent.id, agent.x, agent.y, tx, ty):
+                            agent.energy -= cost
+                            agent.x, agent.y = tx, ty
+                            if self.mechanisms.individual_learning:
+                                self.learning.learn_navigation(agent.skills)
+                            agent.note_activity(ActionType.MOVE.value)
+                            outcome = {"ok": True, "x": tx, "y": ty}
                         self.events.emit(
                             self.tick,
                             EventType.MOVE,
@@ -192,11 +229,24 @@ class Simulation:
         elif choice.action == ActionType.GATHER_FOOD:
             cell = self.world.get_cell(agent.x, agent.y)
             if cell and cell.food > 0:
-                amt = min(cfg.gather_amount, cell.food, cfg.max_inventory - agent.food)
+                mult = (
+                    self.learning.gather_multiplier(agent.skills, "food")
+                    if self.mechanisms.individual_learning
+                    else 1.0
+                )
+                amt = min(int(cfg.gather_amount * mult), cell.food, cfg.max_inventory - agent.food)
                 if amt > 0:
                     cell.food -= amt
                     agent.food += amt
                     self._accounting["gathered_food"] += amt
+                    self.demographics.gathered_food_total += amt
+                    if self.mechanisms.individual_learning:
+                        self.learning.learn_food(agent.skills)
+                    if self.mechanisms.knowledge_sharing:
+                        self.knowledge.observe(
+                            agent.knowledge, "food", agent.x, agent.y, cell.food, self.tick
+                        )
+                    agent.note_activity(ActionType.GATHER_FOOD.value)
                     outcome = {"ok": True, "amount": amt}
                     self.events.emit(
                         self.tick,
@@ -210,11 +260,23 @@ class Simulation:
         elif choice.action == ActionType.GATHER_FUEL:
             cell = self.world.get_cell(agent.x, agent.y)
             if cell and cell.fuel > 0:
-                amt = min(cfg.gather_amount, cell.fuel, cfg.max_inventory - agent.fuel)
+                mult = (
+                    self.learning.gather_multiplier(agent.skills, "fuel")
+                    if self.mechanisms.individual_learning
+                    else 1.0
+                )
+                amt = min(int(cfg.gather_amount * mult), cell.fuel, cfg.max_inventory - agent.fuel)
                 if amt > 0:
                     cell.fuel -= amt
                     agent.fuel += amt
                     self._accounting["gathered_fuel"] += amt
+                    if self.mechanisms.individual_learning:
+                        self.learning.learn_fuel(agent.skills)
+                    if self.mechanisms.knowledge_sharing:
+                        self.knowledge.observe(
+                            agent.knowledge, "fuel", agent.x, agent.y, cell.fuel, self.tick
+                        )
+                    agent.note_activity(ActionType.GATHER_FUEL.value)
                     outcome = {"ok": True, "amount": amt}
                     self.events.emit(
                         self.tick,
@@ -234,6 +296,10 @@ class Simulation:
             amt = int(meta.get("food", 1))
             if self.interactions.apply_share(self.tick, agent, choice.target, self.agents, amt):
                 self._accounting["shared_food"] += amt
+                if self.mechanisms.social_memory:
+                    self.social.record_giving(agent.relationships, choice.target, self.tick, amt)
+                    recip = self.agents[choice.target]
+                    self.social.record_success(recip.relationships, agent.id, self.tick, amt)
                 interactions_used += 1
                 outcome = {"ok": True, "to": choice.target}
 
@@ -249,8 +315,10 @@ class Simulation:
                 surplus_food = partner.food > food_amt + 4
                 util = (
                     partner.dispositions.cooperation * 0.3
-                    + partner.reciprocity_with(
-                        proposer.id, self.config.interactions.reciprocity_initial
+                    +                     partner.reciprocity_with(
+                        proposer.id,
+                        self.config.interactions.reciprocity_initial,
+                        self.mechanisms.social_memory,
                     )
                     * 0.4
                     + (0.4 if need_fuel else 0.0)
@@ -258,7 +326,7 @@ class Simulation:
                 )
                 return util > 0.35
 
-            if self.interactions.try_exchange(
+            ok = self.interactions.try_exchange(
                 self.tick,
                 agent,
                 choice.target,
@@ -266,9 +334,83 @@ class Simulation:
                 int(meta.get("offer_food", self.config.interactions.default_exchange_food)),
                 int(meta.get("want_fuel", self.config.interactions.default_exchange_fuel)),
                 partner_accept,
-            ):
+            )
+            if ok:
+                if self.mechanisms.social_memory and isinstance(choice.target, int):
+                    partner = self.agents[choice.target]
+                    self.social.record_success(agent.relationships, partner.id, self.tick)
+                    self.social.record_success(partner.relationships, agent.id, self.tick)
                 interactions_used += 1
                 outcome = {"ok": True, "with": choice.target}
+
+        elif (
+            choice.action == ActionType.COOP_GATHER
+            and self.mechanisms.cooperative_gathering
+            and interactions_used < cfg.interactions_per_tick
+            and isinstance(choice.target, int)
+        ):
+
+            def accept_partner(p: Agent, initiator: Agent) -> bool:
+                util = p.dispositions.cooperation * 0.4 + p.dispositions.sociability * 0.2
+                if self.mechanisms.social_memory:
+                    util += self.social.trust_with(
+                        p.relationships, initiator.id, self.tick, self.config.interactions.reciprocity_initial
+                    ) * 0.3
+                return util > 0.35
+
+            bonus = (
+                self.config.cooperation.base_yield_bonus if self.config.cooperation.enabled else 0.0
+            )
+            partners = [choice.target]
+            if self.cooperation.try_coop_gather_food(
+                self.tick, agent, partners, self.agents, self.world, bonus, accept_partner
+            ):
+                interactions_used += 1
+                outcome = {"ok": True, "partners": partners}
+
+        elif (
+            choice.action == ActionType.TRANSMIT_KNOWLEDGE
+            and self.mechanisms.knowledge_sharing
+            and interactions_used < cfg.interactions_per_tick
+            and isinstance(choice.target, int)
+        ):
+            target = self.agents.get(choice.target)
+            if target and target.alive and agent.knowledge:
+                if agent.energy >= self.config.knowledge.transmission_energy_cost:
+                    entry = agent.knowledge[-1]
+                    received = self.knowledge.receive(
+                        target.knowledge,
+                        entry.resource_type,
+                        entry.x,
+                        entry.y,
+                        entry.abundance_est,
+                        self.tick,
+                        agent.id,
+                        entry.confidence,
+                    )
+                    if received:
+                        agent.energy -= self.config.knowledge.transmission_energy_cost
+                        self.events.emit(
+                            self.tick,
+                            EventType.KNOWLEDGE_TRANSMITTED,
+                            [agent.id, target.id],
+                            agent.x,
+                            agent.y,
+                            {"resource": entry.resource_type, "x": entry.x, "y": entry.y},
+                        )
+                        self.events.emit(
+                            self.tick,
+                            EventType.KNOWLEDGE_RECEIVED,
+                            [target.id, agent.id],
+                            target.x,
+                            target.y,
+                            {"resource": entry.resource_type},
+                        )
+                        if self.mechanisms.social_memory:
+                            self.social.encounter(agent.relationships, target.id, self.tick, True)
+                            self.social.encounter(target.relationships, agent.id, self.tick, True)
+                        interactions_used += 1
+                        outcome = {"ok": True, "to": target.id}
 
         elif (
             choice.action == ActionType.REPRODUCE
@@ -280,8 +422,10 @@ class Simulation:
                 agent,
                 choice.target,
                 self.agents,
-                self._occupied_positions(),
+                self.occupancy,
                 len(self._living()),
+                self.demographics,
+                self.mechanisms.genetic_disposition_inheritance,
             )
             if child:
                 self._pending_births.append(child)
@@ -337,8 +481,59 @@ class Simulation:
                     {"reason": "birth_blocked"},
                 )
                 continue
+            if self.occupancy.is_occupied(child.x, child.y):
+                sites = self.occupancy.birth_sites_near(child.x, child.y, radius=2)
+                if not sites:
+                    self.demographics.note_birth_placement_failure()
+                    continue
+                child.x, child.y = sites[0]
+            try:
+                self.occupancy.place(child.id, child.x, child.y)
+            except ValueError:
+                self.demographics.note_birth_placement_failure()
+                continue
+            self._apply_parental_instruction(child)
             self.agents[child.id] = child
         self._pending_births.clear()
+
+    def _apply_parental_instruction(self, child: Agent) -> None:
+        if not self.mechanisms.parental_instruction:
+            return
+        p1, p2 = child.parent_ids
+        parents = [self.agents.get(pid) for pid in (p1, p2) if pid is not None]
+        parents = [p for p in parents if p is not None]
+        if not parents:
+            return
+        cap_k = self.config.knowledge.parental_transmit_cap
+        for parent in parents:
+            for entry in sorted(parent.knowledge, key=lambda e: -e.confidence)[:cap_k]:
+                self.knowledge.receive(
+                    child.knowledge,
+                    entry.resource_type,
+                    entry.x,
+                    entry.y,
+                    entry.abundance_est,
+                    self.tick,
+                    parent.id,
+                    entry.confidence * self.config.knowledge.transmission_fidelity,
+                )
+            if self.mechanisms.social_memory:
+                cap_f = self.config.knowledge.parental_familiarity_cap
+                for oid, rel in sorted(
+                    parent.relationships.items(), key=lambda x: -x[1].familiarity
+                )[:cap_f]:
+                    r = self.social.encounter(child.relationships, oid, self.tick)
+                    r.familiarity = min(1.0, rel.familiarity * 0.5)
+                    r.trust = min(1.0, rel.trust * 0.7 + 0.15)
+            if self.mechanisms.individual_learning:
+                frac = self.config.knowledge.parental_skill_fraction
+                child.skills.food_gather += parent.skills.food_gather * frac
+                child.skills.fuel_gather += parent.skills.fuel_gather * frac
+                child.skills.navigation += parent.skills.navigation * frac
+                child.skills.clamp(
+                    self.config.learning.min_proficiency, self.config.learning.max_proficiency
+                )
+                child.learned_proficiency_fraction = frac
 
     def _maybe_snapshot(self) -> None:
         if self.tick % self.config.run.snapshot_interval == 0:
@@ -351,15 +546,15 @@ class Simulation:
         self._apply_births()
         self._metabolism_phase()
         if self.config.run.stop_on_extinction and not self._living():
-            self.metrics.note_events(self.events.all())
+            self.metrics_collector.note_events(self.events.all())
             self.termination = TerminationReason.EXTINCTION
-            self.metrics.sample(self.tick, self.world, self.agents)
+            self.metrics_collector.sample(self.tick, self.world, self.agents)
             self._maybe_snapshot()
             self.tick += 1
             return
         self._activate_agents()
-        self.metrics.note_events(self.events.all())
-        self.metrics.sample(self.tick, self.world, self.agents)
+        self.metrics_collector.note_events(self.events.all())
+        self.metrics_collector.sample(self.tick, self.world, self.agents)
         self._maybe_snapshot()
         self.tick += 1
         if self.tick >= self.config.run.ticks:
@@ -372,13 +567,27 @@ class Simulation:
         if self.termination is None:
             self.termination = TerminationReason.TICK_LIMIT
 
-    def snapshot(self) -> dict[str, Any]:
+    def world_static(self) -> dict[str, Any]:
+        caps_food: list[list[int]] = []
+        caps_fuel: list[list[int]] = []
+        for row in self.world.cells:
+            caps_food.append([c.food_capacity for c in row])
+            caps_fuel.append([c.fuel_capacity for c in row])
+        return {
+            "width": self.world.width,
+            "height": self.world.height,
+            "terrain": self.world.terrain_array(),
+            "food_capacity": caps_food,
+            "fuel_capacity": caps_fuel,
+        }
+
+    def snapshot(self, detailed_agents: bool = True) -> dict[str, Any]:
         return {
             "tick": self.tick,
             "agents": [
-                a.snapshot_dict(self.tick) for a in sorted(self.agents.values(), key=lambda x: x.id)
+                a.snapshot_dict(self.tick, detailed=detailed_agents)
+                for a in sorted(self.agents.values(), key=lambda x: x.id)
             ],
-            "terrain": self.world.terrain_array(),
             "food": self.world.food_array(),
             "fuel": self.world.fuel_array(),
             "world_food": self.world.total_food_available(),
@@ -386,12 +595,31 @@ class Simulation:
         }
 
     def metrics(self) -> dict[str, Any]:
+        """Public metrics summary (alias for metrics_collector_summary)."""
         return self.metrics_collector_summary()
 
     def metrics_collector_summary(self) -> dict[str, Any]:
+        living = self._living()
+        holdings = {a.id: (a.food, a.fuel) for a in living}
+        community = None
+        if self.config.communities.enabled:
+            snap = self.communities.detect(
+                self.tick, {a.id for a in living}, self.events.all()
+            )
+            community = self.communities.metrics_from_snapshot(snap, holdings)
         return {
-            **self.metrics.summary(),
+            **self.metrics_collector.summary(
+                agents=self.agents,
+                learning=self.learning,
+                social_cfg=self.config.social,
+                mechanisms=self.mechanisms,
+            ),
+            "demographics": self.demographics.summary(),
+            "communities": community,
+            "community_observational_events": self.communities.observational_events[-20:],
             "accounting": dict(self._accounting),
+            "model_ruleset": self.config.model_ruleset.value,
+            "mechanisms": self.config.mechanisms.model_dump(),
             "termination": self.termination.value if self.termination else None,
             "tick": self.tick,
         }

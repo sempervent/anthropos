@@ -16,6 +16,23 @@ export type AgentSnap = {
   death_cause: string | null
   current_action: string
   dispositions: Record<string, number>
+  is_founder?: boolean
+  learned_proficiency_fraction?: number
+  skills?: Record<string, number>
+  relationships?: {
+    other_id: number
+    familiarity: number
+    trust: number
+    successful_interactions: number
+    failed_interactions: number
+  }[]
+  knowledge?: {
+    resource_type: string
+    x: number
+    y: number
+    confidence: number
+    source: string
+  }[]
 }
 
 export type Snapshot = {

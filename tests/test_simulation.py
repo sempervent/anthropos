@@ -190,11 +190,25 @@ def test_reproduction_costs_and_limits() -> None:
     p1.energy = p2.energy = 80
     p1.birth_tick = p2.birth_tick = -50
     child1 = sim.interactions.try_reproduce(
-        10, p1, p2.id, sim.agents, sim._occupied_positions(), len(sim._living())
+        10,
+        p1,
+        p2.id,
+        sim.agents,
+        sim.occupancy,
+        len(sim._living()),
+        sim.demographics,
+        True,
     )
     assert child1 is not None
     child2 = sim.interactions.try_reproduce(
-        11, p1, p2.id, sim.agents, sim._occupied_positions(), len(sim._living()) + 1
+        11,
+        p1,
+        p2.id,
+        sim.agents,
+        sim.occupancy,
+        len(sim._living()) + 1,
+        sim.demographics,
+        True,
     )
     assert child2 is None
 
@@ -233,7 +247,7 @@ def test_population_cap_event() -> None:
     p1.fuel = p2.fuel = 10
     p1.energy = p2.energy = 80
     child = sim.interactions.try_reproduce(
-        5, p1, p2.id, sim.agents, sim._occupied_positions(), len(sim._living())
+        5, p1, p2.id, sim.agents, sim.occupancy, len(sim._living()), sim.demographics, True
     )
     assert child is None
 

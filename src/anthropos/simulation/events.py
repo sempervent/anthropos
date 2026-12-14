@@ -17,6 +17,11 @@ class EventType(StrEnum):
     POPULATION_CAP = "population_cap"
     GATHER = "gather"
     MOVE = "move"
+    KNOWLEDGE_TRANSMITTED = "knowledge_transmitted"
+    KNOWLEDGE_RECEIVED = "knowledge_received"
+    KNOWLEDGE_USED = "knowledge_used"
+    COOP_GATHER = "coop_gather"
+    REPRODUCTION_REJECTED = "reproduction_rejected"
 
 
 class SimulationEvent(BaseModel):

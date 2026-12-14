@@ -11,8 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from anthropos import SIMULATION_SCHEMA_VERSION, __version__
+from anthropos.experiments.export import build_deterministic_payload, enforce_size_limit
 from anthropos.experiments.scenarios import resolve_config
-from anthropos.models.config import SimulationConfig, TerminationReason
+from anthropos.models.config import SimulationConfig
+from anthropos.models.societas import ExportDetailLevel
 from anthropos.simulation.engine import Simulation
 
 
@@ -28,39 +30,31 @@ def _git_revision() -> str | None:
         return None
 
 
-def run_experiment(config: SimulationConfig, export_events: bool = True) -> dict[str, Any]:
+def run_experiment(
+    config: SimulationConfig,
+    export_events: bool | None = None,
+    detail_level: ExportDetailLevel | None = None,
+) -> dict[str, Any]:
+    if detail_level is not None:
+        config = config.model_copy(deep=True)
+        config.run.export.detail_level = detail_level
+    if export_events is not None:
+        config = config.model_copy(deep=True)
+        config.run.export.include_events = export_events
     sim = Simulation(config)
     sim.run()
+    det = build_deterministic_payload(
+        sim,
+        config.model_dump(mode="json"),
+        SIMULATION_SCHEMA_VERSION,
+        __version__,
+        _git_revision(),
+        export_events if export_events is not None else config.run.export.include_events,
+        config.run.export.include_decision_traces,
+    )
+    det = enforce_size_limit(det, config.run.export.max_response_bytes)
     result: dict[str, Any] = {
-        "deterministic": {
-            "schema_version": SIMULATION_SCHEMA_VERSION,
-            "application_version": __version__,
-            "source_revision": _git_revision(),
-            "config": config.model_dump(mode="json"),
-            "seed": config.run.seed,
-            "termination": (
-                sim.termination.value if sim.termination else TerminationReason.TICK_LIMIT.value
-            ),
-            "final_tick": sim.tick,
-            "metrics": sim.metrics_collector_summary(),
-            "final_state": sim.snapshot(),
-            "snapshots": sim.snapshots,
-            "events": (
-                [e.model_dump(mode="json") for e in sim.events.all()] if export_events else []
-            ),
-            "decision_traces": [
-                {
-                    "tick": t.tick,
-                    "agent_id": t.agent_id,
-                    "position": t.position,
-                    "observations": t.observations,
-                    "candidates": t.candidates,
-                    "selected": t.selected,
-                    "outcome": t.outcome,
-                }
-                for t in sim.behavior.traces
-            ],
-        },
+        "deterministic": det,
         "nondeterministic_metadata": {
             "exported_at": datetime.now(UTC).isoformat(),
             "host": platform.platform(),

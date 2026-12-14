@@ -7,8 +7,8 @@
   "ticks": 500,
   "seed": 42,
   "snapshot_interval": 5,
-  "wall_clock_seconds": 4.172,
-  "approx_output_bytes": 10475616,
+  "wall_clock_seconds": 3.872,
+  "approx_output_bytes": 1019316,
   "termination": "tick_limit",
   "final_population": 57
 }

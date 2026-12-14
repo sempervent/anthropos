@@ -11,12 +11,14 @@ from pathlib import Path
 
 from anthropos.experiments.runner import run_experiment
 from anthropos.models.config import SimulationConfig
+from anthropos.models.societas import ExportDetailLevel
+from anthropos.models.societas import ExportDetailLevel
 
 
 def main() -> None:
     cfg = SimulationConfig()
     start = time.perf_counter()
-    payload = run_experiment(cfg, export_events=False)
+    payload = run_experiment(cfg, export_events=False, detail_level=ExportDetailLevel.STANDARD)
     elapsed = time.perf_counter() - start
     det = payload["deterministic"]
     out = Path("experiments/benchmark-latest.json")
