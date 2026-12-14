@@ -1,0 +1,14 @@
+{
+  "host": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "world_width": 64,
+  "world_height": 48,
+  "initial_population": 100,
+  "ticks": 500,
+  "seed": 42,
+  "snapshot_interval": 5,
+  "wall_clock_seconds": 4.172,
+  "approx_output_bytes": 10475616,
+  "termination": "tick_limit",
+  "final_population": 57
+}

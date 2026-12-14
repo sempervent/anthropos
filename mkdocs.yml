@@ -1,0 +1,14 @@
+site_name: ANTHROPOS
+repo_url: https://github.com/joshuagrant/anthropos
+theme:
+  name: mkdocs
+nav:
+  - Home: index.md
+  - Simulation model: simulation.md
+  - Agents: agents.md
+  - Scheduling: scheduling.md
+  - Events: events.md
+  - Metrics: metrics.md
+  - Experiments: experiments.md
+  - API: api.md
+  - Limitations: limitations.md

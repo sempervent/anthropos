@@ -1,0 +1,139 @@
+"""Headless experiment execution and export."""
+
+from __future__ import annotations
+
+import json
+import platform
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from anthropos import SIMULATION_SCHEMA_VERSION, __version__
+from anthropos.experiments.scenarios import resolve_config
+from anthropos.models.config import SimulationConfig, TerminationReason
+from anthropos.simulation.engine import Simulation
+
+
+def _git_revision() -> str | None:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return out.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+
+
+def run_experiment(config: SimulationConfig, export_events: bool = True) -> dict[str, Any]:
+    sim = Simulation(config)
+    sim.run()
+    result: dict[str, Any] = {
+        "deterministic": {
+            "schema_version": SIMULATION_SCHEMA_VERSION,
+            "application_version": __version__,
+            "source_revision": _git_revision(),
+            "config": config.model_dump(mode="json"),
+            "seed": config.run.seed,
+            "termination": (
+                sim.termination.value if sim.termination else TerminationReason.TICK_LIMIT.value
+            ),
+            "final_tick": sim.tick,
+            "metrics": sim.metrics_collector_summary(),
+            "final_state": sim.snapshot(),
+            "snapshots": sim.snapshots,
+            "events": (
+                [e.model_dump(mode="json") for e in sim.events.all()] if export_events else []
+            ),
+            "decision_traces": [
+                {
+                    "tick": t.tick,
+                    "agent_id": t.agent_id,
+                    "position": t.position,
+                    "observations": t.observations,
+                    "candidates": t.candidates,
+                    "selected": t.selected,
+                    "outcome": t.outcome,
+                }
+                for t in sim.behavior.traces
+            ],
+        },
+        "nondeterministic_metadata": {
+            "exported_at": datetime.now(UTC).isoformat(),
+            "host": platform.platform(),
+            "python": sys.version,
+        },
+    }
+    return result
+
+
+def write_experiment(output_dir: Path, payload: dict[str, Any]) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "experiment.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    det = payload["deterministic"]
+    (output_dir / "metrics.json").write_text(
+        json.dumps(det["metrics"], indent=2), encoding="utf-8"
+    )
+    events = det.get("events", [])
+    if events:
+        with (output_dir / "events.jsonl").open("w", encoding="utf-8") as f:
+            for ev in events:
+                f.write(json.dumps(ev) + "\n")
+
+
+def batch_summary(results: list[dict[str, Any]]) -> dict[str, Any]:
+    pops: list[int] = []
+    deaths: list[int] = []
+    exchanges: list[int] = []
+    for r in results:
+        m = r["deterministic"]["metrics"]
+        final = m.get("final") or {}
+        pops.append(int(final.get("population", 0)))
+        deaths.append(int(m.get("cumulative_deaths", 0)))
+        exchanges.append(int(m.get("exchange_success", 0)))
+    n = len(results)
+    if n == 0:
+        return {"runs": 0}
+    return {
+        "runs": n,
+        "population": {
+            "mean": sum(pops) / n,
+            "min": min(pops),
+            "max": max(pops),
+            "values": pops,
+        },
+        "cumulative_deaths": {
+            "mean": sum(deaths) / n,
+            "min": min(deaths),
+            "max": max(deaths),
+            "values": deaths,
+        },
+        "exchange_success": {
+            "mean": sum(exchanges) / n,
+            "min": min(exchanges),
+            "max": max(exchanges),
+            "values": exchanges,
+        },
+    }
+
+
+def run_batch(
+    scenario: str | None,
+    seeds: list[int],
+    ticks: int | None,
+    output_root: Path,
+    base_config: SimulationConfig | None = None,
+) -> dict[str, Any]:
+    results: list[dict[str, Any]] = []
+    for seed in seeds:
+        cfg = resolve_config(scenario, seed, ticks, base_config)
+        payload = run_experiment(cfg)
+        out = output_root / f"seed-{seed}"
+        write_experiment(out, payload)
+        results.append(payload)
+    summary = batch_summary(results)
+    (output_root / "batch_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary

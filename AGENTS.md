@@ -1,0 +1,29 @@
+# AGENTS.md
+
+## Architecture
+
+- `src/anthropos/simulation/`: deterministic engine (no FastAPI, no frontend).
+- `src/anthropos/experiments/`: scenarios, runner, export.
+- `src/anthropos/api/`: thin HTTP layer.
+- `frontend/`: React observatory and replay.
+
+## Commands
+
+```bash
+uv sync --extra dev
+uv run pytest -q
+uv run ruff check src tests
+uv run anthropos run --scenario baseline --seed 42 --ticks 500 --output experiments/baseline-42
+cd frontend && npm install && npm run dev
+```
+
+## Testing expectations
+
+Add invariant tests for determinism, conservation laws, and API validation. Do not assert normative claims about cooperation.
+
+## Scientific integrity
+
+- Never fabricate metrics, events, or experiment outputs.
+- Distinguish modeled mechanisms from emergent observations.
+- Do not hardcode civilization outcomes or present them as discoveries.
+- Report population-cap and extinction as operational conditions, not ecological laws.
