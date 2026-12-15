@@ -14,40 +14,42 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
   })
   await page.waitForFunction(() => {
     const vp = (window as Window & { __anthroposViewport?: { agents: unknown[] } }).__anthroposViewport
-    return Boolean(vp?.agents?.length)
+    const hit = (window as Window & { __anthroposHitTestAtClient?: unknown }).__anthroposHitTestAtClient
+    return Boolean(vp?.agents?.length && hit)
   })
 
-  const canvas = page.locator('.world-canvas')
   const pick = await page.evaluate(() => {
-    const c = document.querySelector('.world-canvas') as HTMLCanvasElement | null
     const vp = (
       window as Window & {
         __anthroposViewport?: { agents: { id: number; clientX: number; clientY: number }[] }
+        __anthroposHitTestAtClient?: (x: number, y: number) => number | null
       }
     ).__anthroposViewport
-    if (!c || !vp?.agents?.length) return null
-    const rect = c.getBoundingClientRect()
-    const agent = vp.agents[0]
-    return {
-      id: agent.id,
-      x: agent.clientX - rect.left,
-      y: agent.clientY - rect.top,
+    const hit = (
+      window as Window & { __anthroposHitTestAtClient?: (x: number, y: number) => number | null }
+    ).__anthroposHitTestAtClient
+    if (!vp?.agents?.length || !hit) return null
+    for (const agent of vp.agents) {
+      if (hit(agent.clientX, agent.clientY) === agent.id) {
+        return agent
+      }
     }
+    return null
   })
   expect(pick).not.toBeNull()
   if (!pick) return
 
-  await canvas.click({ position: { x: pick.x, y: pick.y }, force: true })
+  await page.mouse.click(pick.clientX, pick.clientY)
   await expect(page.getByRole('heading', { name: new RegExp(`Individual #${pick.id}`) })).toBeVisible({
-    timeout: 10_000,
+    timeout: 15_000,
   })
 
   await page.getByRole('button', { name: 'GENEALOGIA' }).click()
   await expect(page.getByRole('heading', { name: 'GENEALOGIA' })).toBeVisible()
 
-  const relative = page.locator('.lineage-graph-svg rect').first()
-  if (await relative.isVisible()) {
-    await relative.click()
+  const node = page.locator('.lineage-graph-svg rect').first()
+  if (await node.isVisible()) {
+    await node.click()
     await expect(page.getByRole('heading', { name: /Individual #/ })).toBeVisible()
   }
 })

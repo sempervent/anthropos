@@ -146,6 +146,21 @@ export function WorldCanvas({
   )
 
   useEffect(() => {
+    ;(
+      window as Window & {
+        __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
+      }
+    ).__anthroposHitTestAtClient = (clientX, clientY) => hitTestAgent(clientX, clientY)?.id ?? null
+    return () => {
+      delete (
+        window as Window & {
+          __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
+        }
+      ).__anthroposHitTestAtClient
+    }
+  }, [hitTestAgent])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !snapshot?.terrain?.length) return
     const ctx = canvas.getContext('2d')
