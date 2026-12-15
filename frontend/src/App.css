@@ -137,6 +137,46 @@ button.secondary {
   align-items: center;
 }
 
+.genealogia-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.genealogia-controls label {
+  font-size: 0.75rem;
+}
+
+.lineage-graph-viewport {
+  border: 1px solid #2c3530;
+  border-radius: 4px;
+  margin: 0.5rem 0;
+  overflow: hidden;
+}
+
+.lineage-graph-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  background: #121516;
+}
+
+.lineage-graph-svg {
+  display: block;
+  background: #0d0f10;
+  touch-action: none;
+}
+
+.life-timeline h3,
+.founder-analysis h3,
+.inheritance-compare h3 {
+  font-size: 0.85rem;
+  margin: 0.75rem 0 0.35rem;
+  color: #c9a067;
+}
+
 .lineage-node {
   background: #1a2220;
   border: 1px solid #3d5748;

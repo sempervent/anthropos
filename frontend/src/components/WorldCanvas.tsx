@@ -9,6 +9,7 @@ import {
   worldToCanvas,
   zoomAtCanvasPoint,
   clientToCanvas,
+  getCanvasMetrics,
 } from '../observatory/canvasTransform'
 
 const TERRAIN_COLORS: Record<string, string> = {
@@ -91,6 +92,28 @@ export function WorldCanvas({
       offsetY: v.offsetY + (canvas.height / 2 - center.y),
     }))
   }, [followSelection, snapshot?.tick, selectedId])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || !snapshot) return
+    const rect = canvas.getBoundingClientRect()
+    const { scaleX, scaleY } = getCanvasMetrics(canvas)
+    const agents = snapshot.agents
+      .filter((a) => a.alive)
+      .map((a) => {
+        const c = worldToCanvas(a.x + 0.5, a.y + 0.5, view)
+        return {
+          id: a.id,
+          clientX: rect.left + c.x / scaleX,
+          clientY: rect.top + c.y / scaleY,
+        }
+      })
+    ;(
+      window as Window & {
+        __anthroposViewport?: { tick: number; agents: typeof agents; version: number }
+      }
+    ).__anthroposViewport = { tick: snapshot.tick, agents, version: 1 }
+  }, [snapshot, view])
 
   const hitTestAgent = useCallback(
     (clientX: number, clientY: number): AgentSnap | null => {

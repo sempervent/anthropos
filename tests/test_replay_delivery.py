@@ -68,6 +68,34 @@ def test_standard_replay_retains_reproductive_telemetry() -> None:
     assert agent["developmental_stage"] == "adult"
 
 
+def test_compact_replay_includes_agent_on_death_tick() -> None:
+    from anthropos.experiments.replay_delivery import slim_snapshot
+
+    snap = {
+        "tick": 9,
+        "agents": [
+            {
+                "id": 1,
+                "x": 0,
+                "y": 0,
+                "alive": False,
+                "death_tick": 9,
+                "energy": 0,
+                "current_action": "rest",
+            },
+        ],
+        "world_food": 0,
+        "world_fuel": 0,
+    }
+    slim = slim_snapshot(
+        snap,
+        include_resource_grids=False,
+        detailed_agents=False,
+        use_catalog=True,
+    )
+    assert len(slim["agents"]) == 1
+
+
 def test_target_frame_count_scales_for_long_runs() -> None:
     assert target_replay_frame_count(2000) >= 100
 
