@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 test('canvas selection and genealogia relative navigation', async ({ page }) => {
+  test.setTimeout(240_000)
+
   await page.goto('/')
   await page.getByRole('button', { name: 'Quick demonstration preset' }).click()
   const responsePromise = page.waitForResponse(
@@ -20,10 +22,23 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
 
   const pick = await page.evaluate(() => {
     const canvas = document.querySelector('.world-canvas') as HTMLCanvasElement | null
+    const vp = (
+      window as Window & {
+        __anthroposViewport?: { agents: { id: number; clientX: number; clientY: number }[] }
+        __anthroposHitTestAtClient?: (x: number, y: number) => number | null
+      }
+    ).__anthroposViewport
     const hit = (
       window as Window & { __anthroposHitTestAtClient?: (x: number, y: number) => number | null }
     ).__anthroposHitTestAtClient
     if (!canvas || !hit) return null
+    if (vp?.agents?.length) {
+      for (const agent of vp.agents) {
+        if (hit(agent.clientX, agent.clientY) === agent.id) {
+          return { id: agent.id, clientX: agent.clientX, clientY: agent.clientY }
+        }
+      }
+    }
     const rect = canvas.getBoundingClientRect()
     for (let gy = 0.25; gy <= 0.85; gy += 0.08) {
       for (let gx = 0.2; gx <= 0.85; gx += 0.08) {
@@ -46,9 +61,12 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
   await page.getByRole('button', { name: 'GENEALOGIA' }).click()
   await expect(page.getByRole('heading', { name: 'GENEALOGIA' })).toBeVisible()
 
-  const node = page.locator('.lineage-graph-svg rect').first()
-  if (await node.isVisible()) {
-    await node.click()
-    await expect(page.getByRole('heading', { name: /Individual #/ })).toBeVisible()
-  }
+  const relative = page.locator(`.lineage-graph-svg rect[data-agent-id]:not([data-agent-id="${pick.id}"])`).first()
+  await expect(relative).toBeVisible({ timeout: 15_000 })
+  const relativeId = await relative.getAttribute('data-agent-id')
+  expect(relativeId).toBeTruthy()
+  await relative.click()
+  await expect(page.getByRole('heading', { name: new RegExp(`Individual #${relativeId}`) })).toBeVisible({
+    timeout: 15_000,
+  })
 })

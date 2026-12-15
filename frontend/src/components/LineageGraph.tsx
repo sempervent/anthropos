@@ -129,6 +129,7 @@ export function LineageGraph({ nodes, edges, selectedId, onSelect, truncated }: 
             return (
               <g key={n.id} transform={`translate(${x}, ${y})`}>
                 <rect
+                  data-agent-id={n.id}
                   width={NODE_W}
                   height={NODE_H}
                   rx={5}
