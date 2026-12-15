@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from anthropos.models.config import ScenarioMeta, SimulationConfig
 from anthropos.models.decision import DecisionRuleset
 from anthropos.models.societas import ModelRuleset
@@ -138,11 +140,15 @@ def resolve_config(
     ticks: int | None,
     overrides: SimulationConfig | None = None,
 ) -> SimulationConfig:
-    if overrides is not None:
-        cfg = overrides.model_copy(deep=True)
-    elif scenario is not None:
+    if scenario is not None:
         cfg = get_scenario(scenario)
         cfg.scenario = scenario
+        if overrides is not None:
+            patch = overrides.model_dump(exclude_unset=True)
+            if patch:
+                cfg = SimulationConfig.model_validate(_deep_merge(cfg.model_dump(), patch))
+    elif overrides is not None:
+        cfg = overrides.model_copy(deep=True)
     else:
         cfg = _base()
     if seed is not None:
@@ -150,3 +156,14 @@ def resolve_config(
     if ticks is not None:
         cfg.run.ticks = ticks
     return cfg
+
+
+def _deep_merge(base: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = dict(base)
+    for key, value in patch.items():
+        child = out.get(key)
+        if isinstance(child, dict) and isinstance(value, dict):
+            out[key] = _deep_merge(child, value)
+        else:
+            out[key] = value
+    return out

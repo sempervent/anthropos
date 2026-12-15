@@ -45,6 +45,7 @@ def build_deterministic_payload(
             payload["natural_history"] = build_natural_history(
                 evs,
                 snapshot_interval=sim.config.run.snapshot_interval,
+                snapshot_ticks=[],
                 metrics=metrics,
             )
         return payload
@@ -79,9 +80,11 @@ def build_deterministic_payload(
     if export_events and exp.include_events:
         evs = [e.model_dump(mode="json") for e in sim.events.all()]
         payload["events"] = evs
+        snap_ticks = [int(s["tick"]) for s in payload.get("snapshots", [])]
         payload["natural_history"] = build_natural_history(
             evs,
             snapshot_interval=sim.config.run.snapshot_interval,
+            snapshot_ticks=snap_ticks,
             metrics=metrics,
         )
     else:

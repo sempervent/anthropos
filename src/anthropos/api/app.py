@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from anthropos import __version__
 from anthropos.experiments.runner import run_experiment
-from anthropos.experiments.scenarios import list_scenarios, resolve_config
+from anthropos.experiments.scenarios import get_scenario, list_scenarios, resolve_config
 from anthropos.models.config import APIConstraints, ExperimentRunRequest, SimulationConfig
 
 _limits = APIConstraints()
@@ -36,6 +36,13 @@ def create_app() -> FastAPI:
     @app.get("/api/v1/scenarios")
     def scenarios() -> list[dict[str, str]]:
         return [s.model_dump() for s in list_scenarios()]
+
+    @app.get("/api/v1/scenarios/{scenario_id}/config")
+    def scenario_config(scenario_id: str) -> dict[str, Any]:
+        try:
+            return get_scenario(scenario_id).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.get("/api/v1/config/default")
     def default_config() -> dict[str, Any]:

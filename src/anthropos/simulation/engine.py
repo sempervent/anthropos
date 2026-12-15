@@ -161,7 +161,7 @@ class Simulation:
         agent.death_cause = cause
         agent.current_action = ActionType.NONE
         self.occupancy.remove(agent.x, agent.y, agent.id)
-        self.demographics.note_death(agent, self.tick)
+        self.demographics.note_death(agent, self.tick, self.config.demography)
         self.reproduction_pipeline.inc_generation(agent.generation, "deaths")
         self.events.emit(
             self.tick,

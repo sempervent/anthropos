@@ -6,10 +6,20 @@ export async function fetchScenarios(): Promise<Scenario[]> {
   return r.json()
 }
 
+export async function fetchScenarioConfig(scenarioId: string): Promise<Record<string, unknown>> {
+  const r = await fetch(`/api/v1/scenarios/${encodeURIComponent(scenarioId)}/config`)
+  if (!r.ok) throw new Error(`Failed to load scenario config: ${scenarioId}`)
+  return r.json()
+}
+
 export type RunParams = {
   scenario: string
   seed: number
   ticks: number
+  respectScenarioPreset: boolean
+  decisionRuleset: 'societas_legacy' | 'vita_experimental' | 'normalized'
+  exportDetail: 'summary' | 'standard' | 'full'
+  snapshotInterval: number
   worldWidth: number
   worldHeight: number
   initialPopulation: number
@@ -20,12 +30,68 @@ export type RunParams = {
   exchangeEnabled: boolean
 }
 
-export async function runExperiment(params: RunParams): Promise<ExperimentResult> {
-  const body = {
+export const NORMALIZED_MULTIGEN_REFERENCE: Pick<
+  RunParams,
+  'scenario' | 'respectScenarioPreset' | 'decisionRuleset' | 'ticks' | 'seed'
+> = {
+  scenario: 'multigenerational_reference',
+  respectScenarioPreset: true,
+  decisionRuleset: 'normalized',
+  seed: 102,
+  ticks: 2000,
+}
+
+export const defaultParams: RunParams = {
+  scenario: 'baseline',
+  seed: 42,
+  ticks: 120,
+  respectScenarioPreset: true,
+  decisionRuleset: 'societas_legacy',
+  exportDetail: 'standard',
+  snapshotInterval: 0,
+  worldWidth: 48,
+  worldHeight: 36,
+  initialPopulation: 60,
+  resourceAbundance: 1.15,
+  resourceRegen: 1.0,
+  cooperationMean: 0.35,
+  sharingEnabled: true,
+  exchangeEnabled: true,
+}
+
+export function buildRunRequestBody(params: RunParams) {
+  const effectiveInterval =
+    params.snapshotInterval > 0
+      ? params.snapshotInterval
+      : Math.max(1, Math.floor(params.ticks / 100))
+
+  if (params.respectScenarioPreset) {
+    return {
+      scenario: params.scenario,
+      seed: params.seed,
+      ticks: params.ticks,
+      include_events: true,
+      include_snapshots: true,
+      config: {
+        decision_ruleset: params.decisionRuleset,
+        run: {
+          seed: params.seed,
+          ticks: params.ticks,
+          snapshot_interval: effectiveInterval,
+          export: { detail_level: params.exportDetail },
+        },
+      },
+    }
+  }
+
+  return {
     scenario: params.scenario,
     seed: params.seed,
     ticks: params.ticks,
+    include_events: true,
+    include_snapshots: true,
     config: {
+      decision_ruleset: params.decisionRuleset,
       world: {
         width: params.worldWidth,
         height: params.worldHeight,
@@ -43,10 +109,15 @@ export async function runExperiment(params: RunParams): Promise<ExperimentResult
       run: {
         seed: params.seed,
         ticks: params.ticks,
-        snapshot_interval: Math.max(1, Math.floor(params.ticks / 100)),
+        snapshot_interval: effectiveInterval,
+        export: { detail_level: params.exportDetail },
       },
     },
   }
+}
+
+export async function runExperiment(params: RunParams): Promise<ExperimentResult> {
+  const body = buildRunRequestBody(params)
   const r = await fetch('/api/v1/experiments/run', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -64,7 +135,7 @@ export async function runExperiment(params: RunParams): Promise<ExperimentResult
   return hydrateExperimentPayload(raw)
 }
 
-function hydrateExperimentPayload(
+export function hydrateExperimentPayload(
   result: ExperimentResult & {
     deterministic: ExperimentResult['deterministic'] & {
       world_static?: { terrain: string[][] }

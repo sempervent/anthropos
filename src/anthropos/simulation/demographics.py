@@ -147,10 +147,13 @@ class ExtendedDemographics(DemographicsCollector):
     def note_reproduction_success(self, generation: int) -> None:
         super().note_reproduction_success(generation)
 
-    def note_death(self, agent: Agent, tick: int) -> None:
+    def note_death(
+        self, agent: Agent, tick: int, demography: VitaDemographyConfig | None = None
+    ) -> None:
         super().note_death(agent, tick)
-        if tick - agent.birth_tick <= 20:
-            self.juvenile_deaths += 1
+        if demography is not None:
+            if developmental_stage(agent, tick, demography).value == "juvenile":
+                self.juvenile_deaths += 1
 
     def summary(self, tick: int | None = None) -> dict[str, Any]:
         base = super().summary(tick)

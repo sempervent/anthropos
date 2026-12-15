@@ -37,10 +37,23 @@ def _describe(event: dict[str, Any]) -> str:
     return f"Tick {tick}: event {et} recorded for agents {ids}."
 
 
+def snapshot_frame_for_tick(
+    snapshot_ticks: list[int], event_tick: int
+) -> tuple[int | None, int | None]:
+    frame: int | None = None
+    observed: int | None = None
+    for i, tick in enumerate(snapshot_ticks):
+        if tick <= event_tick:
+            frame = i
+            observed = tick
+    return frame, observed
+
+
 def build_natural_history(
     events: list[dict[str, Any]],
     *,
     snapshot_interval: int = 5,
+    snapshot_ticks: list[int] | None = None,
     metrics: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
@@ -48,9 +61,10 @@ def build_natural_history(
     first_gen_above_zero: set[int] = set()
     for event in events:
         et = event.get("type", "")
+        tick_val = int(event.get("tick", 0) or 0)
         entry: dict[str, Any] = {
-            "tick": event.get("tick"),
-            "approx_snapshot_index": (event.get("tick", 0) // max(snapshot_interval, 1)),
+            "tick": tick_val,
+            "approx_snapshot_index": None,
             "event_type": et,
             "agent_ids": event.get("agent_ids", []),
             "importance": _IMPORTANCE.get(et, 1),
@@ -58,15 +72,27 @@ def build_natural_history(
             "source_event_seq": event.get("seq"),
             "text": _describe(event),
         }
+        tags: list[str] = []
         if et == EventType.BIRTH.value and first_birth:
             entry["importance"] = 4
-            entry["tags"] = ["first_reproduction"]
+            tags.append("first_birth")
             first_birth = False
         if et == EventType.BIRTH.value:
             gen = event.get("data", {}).get("generation")
             if isinstance(gen, int) and gen not in first_gen_above_zero and gen > 0:
-                entry["tags"] = ["first_descendant_generation", f"generation_{gen}"]
+                tags.extend(["first_descendant_generation", f"generation_{gen}"])
                 first_gen_above_zero.add(gen)
+        if tags:
+            existing = entry.get("tags") or []
+            entry["tags"] = list(existing) + tags
+        if snapshot_ticks:
+            frame, observed = snapshot_frame_for_tick(snapshot_ticks, tick_val)
+            entry["snapshot_frame"] = frame
+            entry["observation_tick"] = observed
+            if observed is not None and observed != tick_val:
+                entry["tick_observation_delta"] = tick_val - observed
+        else:
+            entry["approx_snapshot_index"] = tick_val // max(snapshot_interval, 1)
         entries.append(entry)
 
     if metrics:
