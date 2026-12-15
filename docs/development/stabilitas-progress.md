@@ -1,50 +1,51 @@
-# STABILITAS / OBSERVATIO progress
+# STABILITAS progress
 
 **Iteration 3 (OBSERVATIO):** Stage D — scientific observatory  
+**Iteration 3-B (MUNITIO):** pre-merge production hardening  
 **Branch:** `stabilitas-iteration-3`  
 **Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
-**Working revision:** `5ad364ee05eb1a859acd3252f792f5d5eed279f9`  
+**OBSERVATIO tip:** `fa4f191`  
 **PR:** https://github.com/sempervent/anthropos/pull/2  
-**Post-merge CI:** https://github.com/sempervent/anthropos/actions/runs/49445472811 (**success**)
 
-## Checkpoint D1 — Playback & configuration
+## MUNITIO checkpoints
 
-| Item | Status |
-|------|--------|
-| Temporal agent resolution (no future snapshots) | done — `frontend/src/observatory/agentAtTick.ts` |
-| No auto-select final population at tick 0 | done |
-| Scenario preset respect (`respectScenarioPreset`) | done |
-| Normalized multigen reference shortcut | done |
-| Experiment JSON import + summary-only detection | done |
-| API `GET /scenarios/{id}/config` | done |
-| `resolve_config` scenario + partial override merge | done |
-| Local `./scripts/verify.sh` | run after commits |
+| Stage | Status |
+|-------|--------|
+| H1 — reproducible production image (lockfiles, multi-stage, non-root, OCI labels) | done locally |
+| H2 — hardened `compose.yaml` (read-only, caps, limits, loopback) | done |
+| H3 — `docker-bake.hcl` targets (local / amd64 / arm64 / release) | done |
+| H4 — API limits, work budget, admission, subprocess deadline | done |
+| H5 — export size + config overrides + natural history trim | done |
+| H6 — security headers, production CORS off, threat model docs | done (no auth) |
+| H7 — CI Trivy + CycloneDX SBOM + pip-audit + npm audit | in CI |
+| H8 — `scripts/verify-container.sh` + production Playwright | passed locally (linux/arm64) |
+| H9 — CI container + security jobs | push pending — inspect Actions after push |
+| H10 — benchmarks | partial — `experiments/munitio-benchmarks/measurements-host-arm64.json` |
 
-## Checkpoints D2–D7 (initial)
+### Deterministic digests (instrumentation baseline)
 
-| Perspective | Status |
-|-------------|--------|
-| MUNDUS — layers, follow, trails | partial (multi-layer, trails) |
-| VITA — charts + by_generation funnel table | partial |
-| GENEALOGIA — historical ancestry panel | partial |
-| SOCIETAS — relationships + recent events | partial |
-| HISTORIA — seek using snapshot frames | partial |
-| Decision inspector decomposition table | partial |
+Recorded under `experiments/digest-baseline/simulation_digests.json` via `scripts/record_simulation_digests.py`.
 
-## Instrumentation fixes (non-behavioral)
+### Local verification
 
-- Juvenile deaths: count uses `developmental_stage == juvenile` at death tick.
-- Natural history: preserve `first_birth` + generation tags; snapshot seek via actual snapshot ticks.
+```bash
+./scripts/verify.sh
+./scripts/verify-container.sh
+RUN_PRODUCTION_E2E=1 ./scripts/verify-container.sh
+```
+
+### Next executable action
+
+1. Push MUNITIO commits to `stabilitas-iteration-3` and confirm PR #2 CI (container, security, Playwright production).
+2. User review of PR #2 (do not merge from agent).
+
+## OBSERVATIO (D1–D7)
+
+See prior table in git history; observatory perspectives and playback fixes landed in `5ad364e`.
 
 ## Frozen validation reference
 
-`experiments/stabilitas-validation/summary.json` — seeds 101–110 @ 2000 ticks (historical; do not reinterpret as empirical realism).
-
-## Next executable action
-
-1. Push branch, open PR, confirm CI.
-2. Expand Playwright + vitest coverage for import/lineage edge cases.
-3. Add community overlay when telemetry exists; deepen GENEALOGIA DAG without duplicate nodes.
+`experiments/stabilitas-validation/summary.json` — seeds 101–110 @ 2000 ticks (historical only).
 
 ## Demo commands
 
