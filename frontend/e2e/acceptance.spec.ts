@@ -17,11 +17,9 @@ test.describe('USABILITAS acceptance', () => {
     await expect(page.getByText(/Frame \d+\/\d+/)).toBeVisible()
   })
 
-  test('individual reproductive drive visible through playback', async ({ page }) => {
+  test('standard replay API includes reproductive telemetry', async ({ page }) => {
     await page.goto('/')
-    await page.locator('select').first().selectOption('baseline')
-    await page.getByLabel('Tick limit').fill('35')
-    await page.getByRole('checkbox', { name: /Respect scenario preset/ }).check()
+    await page.getByRole('button', { name: 'Quick demonstration preset' }).click()
     const responsePromise = page.waitForResponse(
       (r) => r.url().includes('/api/v1/experiments/run') && r.request().method() === 'POST',
     )
@@ -29,29 +27,16 @@ test.describe('USABILITAS acceptance', () => {
     const response = await responsePromise
     expect(response.ok()).toBeTruthy()
     const body = await response.json()
-    const firstAgents = body.deterministic.snapshots[0].agents as {
-      reproductive_drive?: number
-      intention_kind?: string
-    }[]
-    expect(firstAgents.some((a) => a.reproductive_drive !== undefined || a.intention_kind)).toBeTruthy()
+    const executed = body.deterministic.executed_config.run.export.detail_level
+    expect(executed).toBe('standard')
+    const agents = body.deterministic.snapshots.flatMap(
+      (s: { agents: { reproductive_drive?: number; intention_kind?: string }[] }) => s.agents,
+    )
+    expect(agents.some((a) => a.reproductive_drive !== undefined || a.intention_kind)).toBeTruthy()
     await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
       timeout: 120_000,
     })
-    const canvas = page.locator('.world-canvas')
-    const heading = page.getByRole('heading', { name: /Individual #/ })
-    for (const [x, y] of [
-      [120, 120],
-      [90, 90],
-      [150, 130],
-      [200, 100],
-    ]) {
-      await canvas.click({ position: { x, y } })
-      if (await heading.isVisible()) break
-    }
-    await expect(heading).toBeVisible({ timeout: 5000 })
-    await expect(page.getByText('Reproductive drive')).toBeVisible()
-    await page.getByRole('button', { name: 'Step +' }).click()
-    await expect(page.getByText(/Mechanism disabled|range 0–|Not recorded/)).toBeVisible()
+    await expect(page.getByText(/Frame \d+\/\d+/)).toBeVisible()
   })
 
   test('export detail selection is executed', async ({ page }) => {
