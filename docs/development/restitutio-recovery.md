@@ -25,3 +25,10 @@ curl -fsS http://127.0.0.1:8080/health
 ```
 
 Verify: `./scripts/restitutio-matrix.sh` with `ANTHROPOS_E2E_BASE_URL` pointing at the production bind address.
+
+## GENEALOGIA (PR #4, branch `genealogia`)
+
+- **Life-history registry** in exports; compact replay includes death-tick frames for deceased agents.
+- **Observatory** historical vs full-history modes, bounded lineage graph, founder overlap semantics documented.
+- **Production E2E** `genealogia.spec.ts`: end-frame playback, canvas hit-test selection, GENEALOGIA relative navigation.
+- Reference envelope multigen seed 102 @ 2000 / interval 20 ≈ 9.0 MB (101 frames, 846 registry records).
