@@ -1,82 +1,54 @@
 # STABILITAS progress
 
-**Iteration:** 2 — behavioral integrity and generational continuity  
-**Branch:** `stabilitas-iteration-2`  
-**Starting revision:** `ca25954` (engineering checkpoint from “phase III” on `main`)  
-**Ending revision:** `d20c1619adf00781dc56e7ffa1aa6b50a171484e`  
-**PR / remote CI:** https://github.com/sempervent/anthropos/pull/1 — workflow run https://github.com/sempervent/anthropos/actions/runs/49201403271 (**success**)
+**Iteration 3 (OBSERVATIO):** Stage D — scientific observatory  
+**Iteration 3-B (MUNITIO):** pre-merge production hardening  
+**Branch:** `stabilitas-iteration-3`  
+**Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
+**OBSERVATIO tip:** `fa4f191`  
+**MUNITIO tip:** `b1d4b20`  
+**USABILITAS:** in progress (canvas interaction + replay delivery)  
+**PR:** https://github.com/sempervent/anthropos/pull/2  
 
-## Objectives (iteration 2)
+## MUNITIO checkpoints
 
-| Objective | Status |
-|-----------|--------|
-| Verified engineering checkpoint + remote CI | local `./scripts/verify.sh` pass; push for CI |
-| Normalized utility architecture | **complete** |
-| Descendant / multigenerational diagnostics | **complete** (defects fixed + validation) |
+| Stage | Status |
+|-------|--------|
+| H1 — reproducible production image (lockfiles, multi-stage, non-root, OCI labels) | done locally |
+| H2 — hardened `compose.yaml` (read-only, caps, limits, loopback) | done |
+| H3 — `docker-bake.hcl` targets (local / amd64 / arm64 / release) | done |
+| H4 — API limits, work budget, admission, subprocess deadline | done |
+| H5 — export size + config overrides + natural history trim | done |
+| H6 — security headers, production CORS off, threat model docs | done (no auth) |
+| H7 — CI Trivy + CycloneDX SBOM + pip-audit + npm audit | in CI |
+| H8 — `scripts/verify-container.sh` + production Playwright | passed locally (linux/arm64) |
+| H9 — CI container + security jobs | **success** — https://github.com/sempervent/anthropos/actions/runs/49449759599 |
+| H10 — benchmarks | partial — `experiments/munitio-benchmarks/measurements-host-arm64.json` |
 
-Stages D–F and Phase III OECONOMIA are **out of scope** this iteration.
+### Deterministic digests (instrumentation baseline)
 
-## Milestone — engineering integrity (Stage A)
+Recorded under `experiments/digest-baseline/simulation_digests.json` via `scripts/record_simulation_digests.py`.
 
-| Gate | Result |
-|------|--------|
-| `./scripts/verify.sh` | **pass** (52 pytest, frontend, Playwright, MkDocs strict) |
-| Remote CI (pre-iteration on `main`) | run `49198795370` **success** after E501 + Playwright `uv` fixes |
+### Local verification
 
-## Milestone — normalized utilities (Stage B)
+```bash
+./scripts/verify.sh
+./scripts/verify-container.sh
+RUN_PRODUCTION_E2E=1 ./scripts/verify-container.sh
+```
 
-- Full action coverage in `behavior.py` when `decision_ruleset=normalized` (move, gather, rest, share, exchange, coop, knowledge, reproduce).
-- `UtilityComponents` decomposition (`decision_components.py`); optional `last_decision_components` in inspector.
-- No `legacy_competitor_cap` or VITA opportunity bonus under normalized ruleset.
-- Partner-seeking move boost scaled to normalized bounds; reproduce costs use marginal inventory loss.
-- Inventory: `docs/decision-utilities.md`
-- Audit script: `scripts/stabilitas_utility_audit.py` → `experiments/stabilitas-screening/utility_audit_seed8.json`
+### Next executable action
 
-**Tests:** `tests/test_utility_norm.py` (reconciliation, reproduce when secure, trace independence, move bounded)
+1. User review of PR #2 (do not merge from agent).
+2. Optional: run `docker buildx bake arm64` / `amd64` release targets and record cross-arch image sizes.
 
-## Milestone — generational viability (Stage C)
+## OBSERVATIO (D1–D7)
 
-**Root cause (generation-2 bottleneck):**
+See prior table in git history; observatory perspectives and playback fixes landed in `5ad364e`.
 
-1. **Juvenile gathering off** in default development config — juveniles could not replenish food while metabolism ran (`juveniles_gather=False`).
-2. **Newborn endowment** too low for clustered multigen worlds (raised in `interactions.py`).
-3. **Normalized reproduce scoring** initially dominated by unscaled partner-seeking move utility and overstated flat reproduction costs (fixed in `utility_norm.py` / `behavior.py`).
+## Frozen validation reference
 
-**Fixes:**
+`experiments/stabilitas-validation/summary.json` — seeds 101–110 @ 2000 ticks (historical only).
 
-- `MULTIGENERATIONAL_REFERENCE` preset: `juveniles_gather=True`, `juvenile_metabolism_discount=0.35`
-- Pipeline `by_generation` funnel keys in `reproduction_pipeline.py` + `inc_generation` hooks
-- Deterministic tests: `tests/test_multigenerational.py` (gen-2 birth, maturity, resource conservation)
+## Demo commands
 
-**Experiments (summary-only, committed JSON):**
-
-| Path | Description |
-|------|-------------|
-| `experiments/stabilitas-screening/summary.json` | Seeds 1, 8, 20 @ 1000 ticks — legacy / VITA / normalized |
-| `experiments/stabilitas-screening/utility_audit_seed8.json` | Utility score distributions @ 120 ticks |
-| `experiments/stabilitas-validation/summary.json` | Frozen candidate seeds 101–110 @ 2000 ticks |
-
-**Frozen reference candidate:** `multigenerational_reference` + `decision_ruleset=normalized`, `legacy_competitor_cap=false`, `opportunity_utility_bonus=0`.
-
-## Screening highlights (1000 ticks)
-
-| Seed | VITA max gen | Normalized max gen |
-|------|--------------|-------------------|
-| 1 | 1 (extinction) | 3 |
-| 8 | 1 (extinction) | (see summary.json) |
-| 20 | 4 | 17 |
-
-## Validation (2000 ticks, seeds 101–110)
-
-Nine runs reached `tick_limit` with `max_generation` ≥ 10; seed **110** ended in extinction at generation 4. All non-extinct runs exceeded engineering targets for generation 2+ and 3+.
-
-## Outstanding / limitations
-
-- Normalized multigen candidate is **fecund** vs VITA cap-driven runs; not empirically calibrated preference measurement.
-- Utility audit “selection” counts are heuristic (snapshot utilities), not full tick-wide action telemetry.
-- Life-history narratives: derive from pipeline + experiment exports on demand (`scripts/stabilitas_screening.py`).
-
-## Next executable action
-
-1. Merge `stabilitas-iteration-2` after green CI; optionally tune normalized fecundity without re-using validation seeds 101–110.
-2. Resume STABILITAS Stage D (observatory charts for `by_generation` funnel) when authorized.
+`docs/development/observatio-demos.md`

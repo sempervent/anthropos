@@ -61,6 +61,7 @@ def test_skill_bounds() -> None:
 def test_summary_export_smaller_than_full() -> None:
     cfg = SimulationConfig()
     cfg.run.ticks = 80
+    cfg.run.export.max_response_bytes = 15_000_000
     full = run_experiment(cfg, detail_level=ExportDetailLevel.FULL)
     summary = run_experiment(cfg, detail_level=ExportDetailLevel.SUMMARY)
     assert len(json.dumps(summary)) < len(json.dumps(full))

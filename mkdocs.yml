@@ -16,3 +16,7 @@ nav:
   - Phase II-B (VITA): vita.md
   - Decision utilities: decision-utilities.md
   - STABILITAS progress: development/stabilitas-progress.md
+  - OBSERVATIO demos: development/observatio-demos.md
+  - Deployment: deployment.md
+  - Security: security.md
+  - Verification: verification.md

@@ -1,12 +1,45 @@
+# Production-oriented Compose defaults (loopback binding). Override ANTHROPOS_HOST_PORT as needed.
 services:
   anthropos:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
+    image: anthropos:local
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      ANTHROPOS_ENV: production
+      ANTHROPOS_SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
     ports:
-      - "127.0.0.1:8080:8000"
+      - "${ANTHROPOS_BIND:-127.0.0.1}:${ANTHROPOS_HOST_PORT:-8080}:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
       timeout: 5s
-      retries: 3
+      start_period: 25s
+      retries: 5

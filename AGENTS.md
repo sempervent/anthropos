@@ -17,6 +17,8 @@ cd frontend && npm install && npm run dev
 
 `./scripts/verify.sh` runs locked Python checks, frontend lint/typecheck/build/tests/e2e, compose config validation, and MkDocs strict build.
 
+Before declaring production or container readiness, also run `./scripts/verify-container.sh` (builds the production image and exercises health, API, hardening, and CLI checks).
+
 ## Testing expectations
 
 Add invariant tests for determinism, conservation laws, and API validation. Do not assert normative claims about cooperation.

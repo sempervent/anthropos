@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -11,7 +12,10 @@ from pathlib import Path
 from typing import Any
 
 from anthropos import SIMULATION_SCHEMA_VERSION, __version__
-from anthropos.experiments.export import build_deterministic_payload, enforce_size_limit
+from anthropos.experiments.export import (
+    build_deterministic_payload,
+    enforce_result_size_limit,
+)
 from anthropos.experiments.scenarios import resolve_config
 from anthropos.models.config import SimulationConfig
 from anthropos.models.societas import ExportDetailLevel
@@ -30,10 +34,19 @@ def _git_revision() -> str | None:
         return None
 
 
+def source_revision() -> str | None:
+    env = os.environ.get("ANTHROPOS_SOURCE_REVISION", "").strip()
+    if env:
+        return env
+    return _git_revision()
+
+
 def run_experiment(
     config: SimulationConfig,
     export_events: bool | None = None,
     detail_level: ExportDetailLevel | None = None,
+    *,
+    enforce_response_budget: bool = True,
 ) -> dict[str, Any]:
     if detail_level is not None:
         config = config.model_copy(deep=True)
@@ -48,11 +61,10 @@ def run_experiment(
         config.model_dump(mode="json"),
         SIMULATION_SCHEMA_VERSION,
         __version__,
-        _git_revision(),
+        source_revision(),
         export_events if export_events is not None else config.run.export.include_events,
         config.run.export.include_decision_traces,
     )
-    det = enforce_size_limit(det, config.run.export.max_response_bytes)
     result: dict[str, Any] = {
         "deterministic": det,
         "nondeterministic_metadata": {
@@ -61,7 +73,13 @@ def run_experiment(
             "python": sys.version,
         },
     }
-    return result
+    if not enforce_response_budget:
+        return result
+    return enforce_result_size_limit(
+        result,
+        config.run.export.max_response_bytes,
+        snapshot_interval=config.run.snapshot_interval,
+    )
 
 
 def write_experiment(output_dir: Path, payload: dict[str, Any]) -> None:

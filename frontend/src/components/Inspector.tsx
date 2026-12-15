@@ -1,28 +1,41 @@
 import { useState } from 'react'
-import type { AgentSnap, SimulationEvent } from '../types'
+import type { SimulationEvent } from '../types'
+import type { AgentPresence } from '../observatory/agentAtTick'
+import { presenceLabel } from '../observatory/agentAtTick'
+import { DecisionDecomposition } from './DecisionDecomposition'
 
 type Props = {
-  agent: AgentSnap | null
+  presence: AgentPresence
   events: SimulationEvent[]
   playbackTick: number
-  decisionTrace?: {
-    candidates: { action: string; utility: number }[]
-    selected: string
-  } | null
 }
 
 type Tab = 'physiology' | 'dispositions' | 'skills' | 'social' | 'knowledge' | 'lineage' | 'trace' | 'events'
 
-export function Inspector({ agent, events, playbackTick, decisionTrace }: Props) {
+export function Inspector({ presence, events, playbackTick }: Props) {
   const [tab, setTab] = useState<Tab>('physiology')
-  if (!agent) {
+  const [showRawDecomp, setShowRawDecomp] = useState(false)
+
+  if (presence.kind === 'none') {
     return (
       <section className="panel inspector">
         <h2>Individual inspector</h2>
-        <p className="muted">Select an individual on the world canvas.</p>
+        <p className="muted">Select an individual on the world canvas (MUNDUS).</p>
       </section>
     )
   }
+
+  if (presence.kind === 'not_born' || presence.kind === 'telemetry_gap') {
+    return (
+      <section className="panel inspector">
+        <h2>Individual inspector</h2>
+        <p className="warn">{presenceLabel(presence)}</p>
+      </section>
+    )
+  }
+
+  const agent = presence.agent
+  const observationTick = presence.observationTick
   const recent = events
     .filter((e) => e.agent_ids.includes(agent.id) && e.tick <= playbackTick)
     .slice(-12)
@@ -35,13 +48,20 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
     { id: 'social', label: 'Relationships' },
     { id: 'knowledge', label: 'Knowledge' },
     { id: 'lineage', label: 'Lineage' },
-    { id: 'trace', label: 'Decision trace' },
+    { id: 'trace', label: 'Decision' },
     { id: 'events', label: 'Events' },
   ]
+
+  const statusLine =
+    presence.kind === 'deceased'
+      ? `Deceased (${agent.death_cause ?? 'unknown'}) — last observed tick ${observationTick}`
+      : `Living — observed tick ${observationTick}`
 
   return (
     <section className="panel inspector">
       <h2>Individual #{agent.id}</h2>
+      <p className="status-line">{statusLine}</p>
+      <p className="muted footnote">Playback tick {playbackTick}. Inventory and relationships reflect observation tick only.</p>
       <div className="inspector-tabs">
         {tabs.map((t) => (
           <button
@@ -57,7 +77,7 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
       {tab === 'physiology' && (
         <dl>
           <dt>Status</dt>
-          <dd>{agent.alive ? 'Living' : `Deceased (${agent.death_cause ?? 'unknown'})`}</dd>
+          <dd>{presence.kind === 'deceased' ? 'Deceased (historical record)' : 'Living'}</dd>
           <dt>Age / generation</dt>
           <dd>
             {agent.age} ticks / gen {agent.generation} {agent.is_founder ? '(founder)' : ''}
@@ -86,44 +106,6 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
               ? `${agent.intention.kind}${agent.intention.target_agent_id ? ` → #${agent.intention.target_agent_id}` : ''}`
               : 'Not recorded.'}
           </dd>
-          <dt>Reproductive eligibility</dt>
-          <dd>
-            {agent.reproductive_eligibility ? (
-              <ul>
-                {Object.entries(agent.reproductive_eligibility).map(([k, v]) => (
-                  <li key={k}>
-                    {k}: {String(v)}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              'Evaluated each tick when agent snapshots include detailed fields.'
-            )}
-          </dd>
-          {agent.last_decision_utilities && (
-            <>
-              <dt>Candidate utilities</dt>
-              <dd>
-                <ul>
-                  {agent.last_decision_utilities.map((c) => (
-                    <li key={c.action}>
-                      {c.action}: {c.utility}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </>
-          )}
-          {agent.last_decision_components && agent.last_decision_components.length > 0 && (
-            <>
-              <dt>Utility decomposition</dt>
-              <dd>
-                <pre style={{ fontSize: '0.75rem', overflow: 'auto' }}>
-                  {JSON.stringify(agent.last_decision_components, null, 2)}
-                </pre>
-              </dd>
-            </>
-          )}
         </dl>
       )}
       {tab === 'dispositions' && (
@@ -148,18 +130,14 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
           ) : (
             <p className="muted">Skills not included in this snapshot detail level.</p>
           )}
-          <p className="muted">Learned fraction: {(agent.learned_proficiency_fraction ?? 0).toFixed(3)}</p>
         </div>
       )}
       {tab === 'social' && (
         <ul className="event-list">
-          {(agent.relationships ?? []).length === 0 && (
-            <li>No recorded relationships at this tick.</li>
-          )}
+          {(agent.relationships ?? []).length === 0 && <li>No recorded relationships at observation tick.</li>}
           {(agent.relationships ?? []).map((r) => (
             <li key={r.other_id}>
-              → #{r.other_id} trust {r.trust} fam {r.familiarity} (+{r.successful_interactions}/-
-              {r.failed_interactions})
+              → #{r.other_id} trust {r.trust} fam {r.familiarity}
             </li>
           ))}
         </ul>
@@ -169,7 +147,7 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
           {(agent.knowledge ?? []).length === 0 && <li>No resource knowledge recorded.</li>}
           {(agent.knowledge ?? []).map((k, i) => (
             <li key={i}>
-              {k.resource_type} @ ({k.x},{k.y}) conf {k.confidence} via {k.source}
+              {k.resource_type} @ ({k.x},{k.y}) conf {k.confidence}
             </li>
           ))}
         </ul>
@@ -178,29 +156,22 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
         <dl>
           <dt>Parents</dt>
           <dd>{agent.parent_ids.map((p) => p ?? '—').join(', ')}</dd>
-          <dt>Generation</dt>
-          <dd>{agent.generation}</dd>
           <dt>Birth tick</dt>
           <dd>{agent.birth_tick}</dd>
         </dl>
       )}
       {tab === 'trace' && (
         <div>
-          {!decisionTrace && (
-            <p className="muted">Decision telemetry was not recorded for this individual and tick.</p>
-          )}
-          {decisionTrace && (
-            <>
-              <p>Selected: {decisionTrace.selected}</p>
-              <ul className="event-list">
-                {decisionTrace.candidates.map((c) => (
-                  <li key={c.action}>
-                    {c.action}: {c.utility}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <label className="checkbox">
+            <input type="checkbox" checked={showRawDecomp} onChange={(e) => setShowRawDecomp(e.target.checked)} />
+            Raw JSON
+          </label>
+          <DecisionDecomposition
+            components={agent.last_decision_components}
+            utilities={agent.last_decision_utilities}
+            observationTick={presence.decisionRecordedAt}
+            showRaw={showRawDecomp}
+          />
         </div>
       )}
       {tab === 'events' && (

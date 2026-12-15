@@ -7,6 +7,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field, model_validator
 
 from anthropos import SIMULATION_SCHEMA_VERSION
+from anthropos.models.api_override import SimulationConfigOverride
 from anthropos.models.decision import DecisionRuleset
 from anthropos.models.societas import (
     CommunityConfig,
@@ -144,11 +145,20 @@ class RunConfig(BaseModel):
 class APIConstraints(BaseModel):
     max_width: int = 128
     max_height: int = 128
+    max_world_cells: int = 12_000
     max_initial_population: int = 300
     max_population: int = 1000
     max_ticks: int = 5_000
     max_snapshot_interval: int = 50
+    max_snapshot_count: int = 2_500
+    max_event_retention: int = 50_000
+    max_decision_trace_agents: int = 8
+    max_response_bytes: int = 2_000_000
+    max_work_units: int = 80_000_000
     max_concurrent_runs: int = 2
+    max_queued_runs: int = 4
+    execution_timeout_seconds: float = 300.0
+    max_request_body_bytes: int = 256_000
 
 
 class SimulationConfig(BaseModel):
@@ -179,24 +189,8 @@ class SimulationConfig(BaseModel):
                 self.demography = apply_demography_preset(self.demography, self.demography.preset)
         return self
 
-    def clamp_for_api(self, limits: APIConstraints | None = None) -> SimulationConfig:
-        lim = limits or APIConstraints()
-        data = self.model_dump()
-        data["world"]["width"] = min(self.world.width, lim.max_width)
-        data["world"]["height"] = min(self.world.height, lim.max_height)
-        data["agents"]["initial_population"] = min(
-            self.agents.initial_population, lim.max_initial_population
-        )
-        data["agents"]["max_population"] = min(self.agents.max_population, lim.max_population)
-        data["run"]["ticks"] = min(self.run.ticks, lim.max_ticks)
-        data["run"]["snapshot_interval"] = min(
-            self.run.snapshot_interval, lim.max_snapshot_interval
-        )
-        return SimulationConfig.model_validate(data)
-
-
 class ExperimentRunRequest(BaseModel):
-    config: SimulationConfig | None = None
+    config: SimulationConfigOverride | None = None
     scenario: str | None = None
     seed: int | None = None
     ticks: int | None = None

@@ -44,10 +44,116 @@ h1 {
   font-size: 0.85rem;
 }
 
+.perspectives {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.perspectives button {
+  background: #15181a;
+  border: 1px solid #2c3530;
+  color: #9aa3ab;
+  padding: 0.35rem 0.65rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.perspectives button.active {
+  border-color: #c9a067;
+  color: #e8b86a;
+}
+
+.perspective-title {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.perspective-sub {
+  display: block;
+  font-size: 0.68rem;
+  color: #6d777f;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 260px 1fr 380px;
   gap: 1rem;
+}
+
+.viewport-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.data-table {
+  width: 100%;
+  font-size: 0.75rem;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  border: 1px solid #2c3530;
+  padding: 0.25rem 0.35rem;
+  text-align: left;
+}
+
+.warn {
+  color: #e0b070;
+  font-size: 0.85rem;
+}
+
+.status-line {
+  color: #c9a067;
+  font-size: 0.85rem;
+}
+
+button.secondary {
+  background: #1a2220;
+  border: 1px solid #3a4a42;
+  color: #b8c4bc;
+  margin-top: 0.35rem;
+}
+
+.linkish {
+  background: none;
+  border: none;
+  color: #82d9ff;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.lineage-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.lineage-node {
+  background: #1a2220;
+  border: 1px solid #3d5748;
+  color: #cfe8d8;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.lineage-node.active {
+  border-color: #c9a067;
+}
+
+.config-preview pre {
+  font-size: 0.65rem;
+  max-height: 160px;
+  overflow: auto;
 }
 
 .panel {
@@ -132,12 +238,40 @@ button:disabled {
   font-size: 0.8rem;
 }
 
+.world-canvas-wrap {
+  position: relative;
+}
+
+.world-canvas-toolbar {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.world-canvas-toolbar button {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+}
+
 .world-canvas {
   width: 100%;
   border: 1px solid #243028;
   border-radius: 6px;
-  cursor: crosshair;
   background: #0a0c0d;
+  touch-action: none;
+}
+
+.world-canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.4rem;
+  background: rgba(12, 16, 18, 0.92);
+  border: 1px solid #3a5044;
+  border-radius: 4px;
+  color: #e8f0ea;
+  max-width: 16rem;
 }
 
 .analytics {
