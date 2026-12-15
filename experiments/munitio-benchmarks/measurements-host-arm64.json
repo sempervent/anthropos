@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-12-15",
+  "host": {
+    "os": "darwin",
+    "architecture": "arm64"
+  },
+  "container": {
+    "architecture": "linux/arm64",
+    "image_size_bytes": 232828173,
+    "compose_mem_limit_bytes": 2147483648,
+    "compose_cpus": 2.0,
+    "read_only_rootfs": true
+  },
+  "workloads": [
+    {
+      "name": "api_small_baseline_30_ticks",
+      "scenario": "baseline",
+      "seed": 9,
+      "ticks": 30,
+      "http_status": 200,
+      "wall_seconds": 1.325,
+      "response_bytes": 1030574
+    },
+    {
+      "name": "api_rejected_ticks_99999",
+      "scenario": "baseline",
+      "ticks": 99999,
+      "http_status": 422,
+      "termination": "validation_rejected"
+    }
+  ]
+}
