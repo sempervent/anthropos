@@ -142,7 +142,7 @@ export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: 
           if (!f) return
           void f.text().then((text) => {
             importExperiment(JSON.parse(text), f.size)
-          })
+          }).catch(() => importExperiment({}, f.size))
         }}
       />
       {!replayable && <p className="warn">Summary-only import — replay disabled.</p>}

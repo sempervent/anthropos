@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from anthropos.models.api_override import SimulationConfigOverride
 from anthropos.models.config import ScenarioMeta, SimulationConfig
 from anthropos.models.decision import DecisionRuleset
 from anthropos.models.societas import ModelRuleset
@@ -138,17 +139,25 @@ def resolve_config(
     scenario: str | None,
     seed: int | None,
     ticks: int | None,
-    overrides: SimulationConfig | None = None,
+    overrides: SimulationConfigOverride | SimulationConfig | None = None,
 ) -> SimulationConfig:
     if scenario is not None:
         cfg = get_scenario(scenario)
         cfg.scenario = scenario
         if overrides is not None:
-            patch = overrides.model_dump(exclude_unset=True)
-            if patch:
+            if isinstance(overrides, SimulationConfig):
+                patch = overrides.model_dump()
                 cfg = SimulationConfig.model_validate(_deep_merge(cfg.model_dump(), patch))
+            else:
+                patch = overrides.model_dump(exclude_unset=True, exclude_none=True)
+                if patch:
+                    cfg = SimulationConfig.model_validate(_deep_merge(cfg.model_dump(), patch))
     elif overrides is not None:
-        cfg = overrides.model_copy(deep=True)
+        if isinstance(overrides, SimulationConfig):
+            cfg = overrides.model_copy(deep=True)
+        else:
+            patch = overrides.model_dump(exclude_unset=True, exclude_none=True)
+            cfg = SimulationConfig.model_validate(_deep_merge(_base().model_dump(), patch))
     else:
         cfg = _base()
     if seed is not None:

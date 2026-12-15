@@ -106,16 +106,92 @@ def build_deterministic_payload(
     return payload
 
 
-def enforce_size_limit(payload: dict[str, Any], max_bytes: int) -> dict[str, Any]:
-    encoded = json.dumps(payload).encode("utf-8")
-    if len(encoded) <= max_bytes:
-        return payload
-    trimmed = dict(payload)
-    trimmed["snapshots"] = trimmed.get("snapshots", [])[-5:]
-    trimmed["events"] = trimmed.get("events", [])[-500:]
-    trimmed["size_warning"] = {
-        "original_bytes": len(encoded),
-        "max_bytes": max_bytes,
-        "trimmed": True,
-    }
-    return trimmed
+def _payload_bytes(payload: dict[str, Any]) -> int:
+    return len(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+
+
+def _rebuild_natural_history(trimmed: dict[str, Any], snapshot_interval: int) -> None:
+    events = trimmed.get("events", [])
+    if not events:
+        trimmed.pop("natural_history", None)
+        return
+    snap_ticks = [int(s["tick"]) for s in trimmed.get("snapshots", [])]
+    metrics = trimmed.get("metrics") or {}
+    trimmed["natural_history"] = build_natural_history(
+        events,
+        snapshot_interval=snapshot_interval,
+        snapshot_ticks=snap_ticks,
+        metrics=metrics if isinstance(metrics, dict) else None,
+    )
+
+
+def enforce_size_limit(
+    payload: dict[str, Any],
+    max_bytes: int,
+    *,
+    snapshot_interval: int = 5,
+) -> dict[str, Any]:
+    """Trim export payload until encoded size fits; recompute dependent fields."""
+    current = dict(payload)
+    if _payload_bytes(current) <= max_bytes:
+        return current
+
+    meta: dict[str, Any] = {"max_bytes": max_bytes, "trimmed": True, "steps": []}
+
+    def note(step: str) -> None:
+        meta["steps"].append(step)
+
+    if current.get("decision_traces"):
+        current["decision_traces"] = []
+        note("removed_decision_traces")
+
+    for _ in range(20):
+        if _payload_bytes(current) <= max_bytes:
+            current["export_size"] = meta
+            return current
+        snaps = current.get("snapshots", [])
+        if len(snaps) > 3:
+            current["snapshots"] = snaps[::2]
+            note("downsampled_snapshots")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        evs = current.get("events", [])
+        if len(evs) > 200:
+            current["events"] = evs[-200:]
+            note("trimmed_events_tail")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        if len(snaps) > 1:
+            current["snapshots"] = snaps[-1:]
+            note("minimal_snapshots")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        if evs:
+            current["events"] = evs[-50:]
+            note("minimal_events")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        break
+
+    if _payload_bytes(current) > max_bytes:
+        msg = f"export exceeds max_response_bytes ({max_bytes}) after trimming"
+        raise ValueError(msg)
+
+    current["export_size"] = meta
+    return current
+
+
+def enforce_result_size_limit(
+    result: dict[str, Any],
+    max_bytes: int,
+    snapshot_interval: int,
+) -> dict[str, Any]:
+    det = enforce_size_limit(
+        result["deterministic"],
+        max_bytes,
+        snapshot_interval=snapshot_interval,
+    )
+    out = {**result, "deterministic": det}
+    if _payload_bytes(out) > max_bytes:
+        raise ValueError("full experiment response exceeds size limit")
+    return out
