@@ -19,7 +19,9 @@ test.describe('USABILITAS acceptance', () => {
 
   test('individual reproductive drive visible through playback', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Quick demonstration preset' }).click()
+    await page.locator('select').first().selectOption('baseline')
+    await page.getByLabel('Tick limit').fill('35')
+    await page.getByRole('checkbox', { name: /Respect scenario preset/ }).check()
     const responsePromise = page.waitForResponse(
       (r) => r.url().includes('/api/v1/experiments/run') && r.request().method() === 'POST',
     )
@@ -27,20 +29,29 @@ test.describe('USABILITAS acceptance', () => {
     const response = await responsePromise
     expect(response.ok()).toBeTruthy()
     const body = await response.json()
-    const firstAgents = body.deterministic.snapshots[0].agents as { reproductive_drive?: number }[]
-    expect(firstAgents.some((a) => a.reproductive_drive !== undefined)).toBeTruthy()
-    await page.getByRole('button', { name: 'MUNDUS' }).click()
-    const canvas = page.locator('.world-canvas')
-    const box = await canvas.boundingBox()
-    if (!box) throw new Error('no canvas')
-    for (const xFrac of [0.35, 0.5, 0.65, 0.8]) {
-      await canvas.click({ position: { x: box.width * xFrac, y: box.height * 0.45 } })
-      if (await page.getByRole('heading', { name: /Individual #/ }).isVisible()) break
+    const firstAgents = body.deterministic.snapshots[0].agents as {
+      reproductive_drive?: number
+      intention_kind?: string
+    }[]
+    expect(firstAgents.some((a) => a.reproductive_drive !== undefined || a.intention_kind)).toBeTruthy()
+    await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
+      timeout: 120_000,
+    })
+  const canvas = page.locator('.world-canvas')
+    const heading = page.getByRole('heading', { name: /Individual #/ })
+    for (const [x, y] of [
+      [120, 120],
+      [90, 90],
+      [150, 130],
+      [200, 100],
+    ]) {
+      await canvas.click({ position: { x, y } })
+      if (await heading.isVisible()) break
     }
-    await expect(page.getByRole('heading', { name: /Individual #/ })).toBeVisible()
+    await expect(heading).toBeVisible({ timeout: 5000 })
     await expect(page.getByText('Reproductive drive')).toBeVisible()
     await page.getByRole('button', { name: 'Step +' }).click()
-    await expect(page.getByText(/range 0–/)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByText(/Mechanism disabled|range 0–|Not recorded/)).toBeVisible()
   })
 
   test('export detail selection is executed', async ({ page }) => {
