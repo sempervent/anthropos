@@ -12,7 +12,9 @@ from anthropos.experiments.replay_delivery import (
 def _snap(tick: int) -> dict:
     return {
         "tick": tick,
-        "agents": [{"id": 1, "x": 1, "y": 1, "alive": True, "energy": 10, "current_action": "rest"}],
+        "agents": [
+            {"id": 1, "x": 1, "y": 1, "alive": True, "energy": 10, "current_action": "rest"},
+        ],
         "food": [[1]],
         "fuel": [[0]],
         "world_food": 1,
@@ -32,9 +34,14 @@ def test_select_replay_preserves_endpoints() -> None:
 
 
 def test_prepare_replay_delivers_minimum_frames() -> None:
-    raw = [_snap(t) for t in range(0, 601, 5)]
+    raw = [_snap(tick) for tick in range(0, 601, 5)]
     final = _snap(601)
-    shaped, _catalog, meta = prepare_replay_snapshots(raw, final, final_tick=601, detailed_agents=False)
+    shaped, _catalog, meta = prepare_replay_snapshots(
+        raw,
+        final,
+        final_tick=601,
+        detailed_agents=False,
+    )
     assert len(shaped) >= 60
     assert shaped[0]["tick"] == 0
     assert shaped[-1]["tick"] == 601

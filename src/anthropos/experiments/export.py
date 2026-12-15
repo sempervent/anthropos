@@ -8,6 +8,7 @@ from typing import Any
 from anthropos.experiments.natural_history import build_natural_history
 from anthropos.experiments.replay_delivery import (
     prepare_replay_snapshots,
+    refresh_replay_metadata,
     target_replay_frame_count,
 )
 from anthropos.models.societas import ExportDetailLevel
@@ -126,6 +127,16 @@ def _payload_bytes(payload: dict[str, Any]) -> int:
     return len(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
 
 
+def strip_resource_grids(snaps: list[dict[str, Any]]) -> bool:
+    """Remove per-frame food/fuel grids; returns True if anything was removed."""
+    stripped = False
+    for snap in snaps:
+        had_food = snap.pop("food", None) is not None
+        had_fuel = snap.pop("fuel", None) is not None
+        stripped = stripped or had_food or had_fuel
+    return stripped
+
+
 def _rebuild_natural_history(trimmed: dict[str, Any], snapshot_interval: int) -> None:
     events = trimmed.get("events", [])
     if not events:
@@ -195,11 +206,9 @@ def enforce_size_limit(
             note("trimmed_events_minimal")
             _rebuild_natural_history(current, snapshot_interval)
             continue
-        stripped = False
-        for snap in snaps:
-            stripped = stripped or snap.pop("food", None) is not None or snap.pop("fuel", None) is not None
-        if stripped:
+        if strip_resource_grids(snaps):
             note("stripped_resource_grids")
+            refresh_replay_metadata(current)
             _rebuild_natural_history(current, snapshot_interval)
             continue
         if evs:
@@ -214,7 +223,32 @@ def enforce_size_limit(
         raise ValueError(msg)
 
     current["export_size"] = meta
+    refresh_replay_metadata(current)
     return current
+
+
+def envelope_bytes(envelope: dict[str, Any]) -> int:
+    return len(json.dumps(envelope, separators=(",", ":")).encode("utf-8"))
+
+
+def enforce_http_experiment_envelope(
+    envelope: dict[str, Any],
+    max_bytes: int,
+    *,
+    snapshot_interval: int,
+) -> dict[str, Any]:
+    """Enforce byte budget on the complete HTTP experiment response envelope."""
+    det = envelope.get("deterministic", {})
+    trimmed = enforce_size_limit(
+        dict(det),
+        max_bytes,
+        snapshot_interval=snapshot_interval,
+    )
+    out = {**envelope, "deterministic": trimmed}
+    if envelope_bytes(out) > max_bytes:
+        msg = f"HTTP experiment response exceeds max_response_bytes ({max_bytes})"
+        raise ValueError(msg)
+    return out
 
 
 def enforce_result_size_limit(
@@ -227,7 +261,8 @@ def enforce_result_size_limit(
         max_bytes,
         snapshot_interval=snapshot_interval,
     )
-    out = {**result, "deterministic": det}
-    if _payload_bytes(out) > max_bytes:
-        raise ValueError("full experiment response exceeds size limit")
-    return out
+    return enforce_http_experiment_envelope(
+        {**result, "deterministic": det},
+        max_bytes,
+        snapshot_interval=snapshot_interval,
+    )

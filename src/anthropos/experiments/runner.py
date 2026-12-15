@@ -45,6 +45,8 @@ def run_experiment(
     config: SimulationConfig,
     export_events: bool | None = None,
     detail_level: ExportDetailLevel | None = None,
+    *,
+    enforce_response_budget: bool = True,
 ) -> dict[str, Any]:
     if detail_level is not None:
         config = config.model_copy(deep=True)
@@ -71,6 +73,8 @@ def run_experiment(
             "python": sys.version,
         },
     }
+    if not enforce_response_budget:
+        return result
     return enforce_result_size_limit(
         result,
         config.run.export.max_response_bytes,

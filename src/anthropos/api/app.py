@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+import uuid
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -25,9 +27,13 @@ from anthropos.api.execution import (
     run_experiment_isolated,
 )
 from anthropos.api.limits import APIValidationError, validate_for_api
+from anthropos.api.worker_errors import WorkerErrorCode
+from anthropos.experiments.export import enforce_http_experiment_envelope
 from anthropos.experiments.runner import source_revision
 from anthropos.experiments.scenarios import get_scenario, list_scenarios, resolve_config
 from anthropos.models.config import APIConstraints, ExperimentRunRequest, SimulationConfig
+
+_log = logging.getLogger("anthropos.api")
 
 _limits = APIConstraints()
 _admission = AdmissionController(_limits.max_concurrent_runs, _limits.max_queued_runs)
@@ -128,6 +134,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/v1/experiments/run")
     async def experiments_run(body: ExperimentRunRequest) -> dict[str, Any]:
+        request_id = uuid.uuid4().hex[:12]
         try:
             cfg = resolve_config(
                 body.scenario,
@@ -159,20 +166,79 @@ def create_app() -> FastAPI:
                 include_snapshots=body.include_snapshots,
             )
         except ExperimentTimeoutError as exc:
-            raise HTTPException(status_code=504, detail=str(exc)) from exc
+            _log.warning(
+                "experiment_timeout request_id=%s scenario=%s seed=%s",
+                request_id,
+                body.scenario,
+                body.seed,
+            )
+            raise HTTPException(
+                status_code=504,
+                detail={
+                    "error_code": "execution_timeout",
+                    "message": str(exc),
+                    "request_id": request_id,
+                },
+            ) from exc
         except ExperimentExecutionError as exc:
-            raise HTTPException(status_code=500, detail="experiment execution failed") from exc
+            failure = exc.failure
+            code = failure.code.value if failure else "worker_crash"
+            status = 500
+            if failure and failure.code == WorkerErrorCode.EXPORT_BUDGET:
+                status = 422
+            elif failure and failure.code == WorkerErrorCode.CONFIG_INVALID:
+                status = 422
+            _log.error(
+                "experiment_failed request_id=%s scenario=%s seed=%s code=%s stderr=%s",
+                request_id,
+                body.scenario,
+                body.seed,
+                code,
+                (failure.stderr_tail if failure else str(exc))[:800],
+            )
+            raise HTTPException(
+                status_code=status,
+                detail={
+                    "error_code": code,
+                    "message": str(exc),
+                    "request_id": request_id,
+                },
+            ) from exc
         finally:
             _admission.release()
 
         det = payload["deterministic"]
-        executed_config = cfg.model_dump(mode="json")
-        det = {**det, "executed_config": executed_config}
+        det = {
+            **det,
+            "executed_config": cfg.model_dump(mode="json"),
+        }
         if not body.include_snapshots:
             det = {**det, "snapshots": []}
         if not body.include_events:
             det = {**det, "events": []}
-        return {**payload, "deterministic": det}
+        envelope = {**payload, "deterministic": det}
+        try:
+            return enforce_http_experiment_envelope(
+                envelope,
+                _limits.max_response_bytes,
+                snapshot_interval=cfg.run.snapshot_interval,
+            )
+        except ValueError as exc:
+            _log.error(
+                "export_budget request_id=%s scenario=%s seed=%s detail=%s",
+                request_id,
+                body.scenario,
+                body.seed,
+                exc,
+            )
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error_code": WorkerErrorCode.EXPORT_BUDGET.value,
+                    "message": str(exc),
+                    "request_id": request_id,
+                },
+            ) from exc
 
     dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
     if dist.is_dir():

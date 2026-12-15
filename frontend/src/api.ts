@@ -86,6 +86,15 @@ export function buildRunRequestBody(params: RunParams) {
       : Math.max(1, Math.floor(params.ticks / 100))
 
   if (params.respectScenarioPreset) {
+    const run: Record<string, unknown> = {
+      seed: params.seed,
+      ticks: params.ticks,
+      export: { detail_level: params.exportDetail },
+    }
+    // Only override scenario snapshot cadence when the user set an explicit interval.
+    if (params.snapshotInterval > 0) {
+      run.snapshot_interval = params.snapshotInterval
+    }
     return {
       scenario: params.scenario,
       seed: params.seed,
@@ -94,12 +103,7 @@ export function buildRunRequestBody(params: RunParams) {
       include_snapshots: true,
       config: {
         decision_ruleset: params.decisionRuleset,
-        run: {
-          seed: params.seed,
-          ticks: params.ticks,
-          snapshot_interval: effectiveInterval,
-          export: { detail_level: params.exportDetail },
-        },
+        run,
       },
     }
   }
@@ -145,6 +149,17 @@ export async function runExperiment(params: RunParams): Promise<ExperimentResult
   })
   if (!r.ok) {
     const detail = await r.text()
+    try {
+      const parsed = JSON.parse(detail) as { detail?: { error_code?: string; message?: string; request_id?: string } }
+      const d = parsed.detail
+      if (d && typeof d === 'object' && d.message) {
+        const code = d.error_code ?? 'error'
+        const rid = d.request_id ? ` (ref ${d.request_id})` : ''
+        throw new Error(`${code}: ${d.message}${rid}`)
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.includes(':')) throw e
+    }
     throw new Error(detail || 'Experiment failed')
   }
   const raw = (await r.json()) as ExperimentResult & {

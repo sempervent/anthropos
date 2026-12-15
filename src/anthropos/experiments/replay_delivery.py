@@ -152,6 +152,28 @@ def select_replay_ticks(all_ticks: list[int], final_tick: int, target: int) -> l
     return deduped
 
 
+def refresh_replay_metadata(det: dict[str, Any]) -> None:
+    """Update replay block to reflect snapshots currently present on the payload."""
+    snaps = det.get("snapshots") or []
+    if not snaps:
+        det.pop("replay", None)
+        return
+    ticks = [int(s["tick"]) for s in snaps]
+    gaps = [ticks[i + 1] - ticks[i] for i in range(len(ticks) - 1)]
+    replay = dict(det.get("replay") or {})
+    replay.update(
+        {
+            "delivered_frame_count": len(snaps),
+            "chosen_ticks": ticks,
+            "tick_gap_min": min(gaps) if gaps else None,
+            "tick_gap_median": sorted(gaps)[len(gaps) // 2] if gaps else None,
+            "tick_gap_max": max(gaps) if gaps else None,
+            "downsampled": replay.get("engine_snapshot_count", len(snaps)) > len(snaps),
+        }
+    )
+    det["replay"] = replay
+
+
 def prepare_replay_snapshots(
     raw_snapshots: list[dict[str, Any]],
     final_snapshot: dict[str, Any],

@@ -8,11 +8,14 @@ import subprocess
 import sys
 from typing import Any
 
+from anthropos.api.worker_errors import WorkerFailure, classify_worker_failure
 from anthropos.models.config import SimulationConfig
 
 
 class ExperimentExecutionError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, failure: WorkerFailure | None = None) -> None:
+        super().__init__(message)
+        self.failure = failure
 
 
 class ExperimentTimeoutError(ExperimentExecutionError):
@@ -52,8 +55,11 @@ def run_experiment_isolated(
         raise ExperimentTimeoutError("experiment execution deadline exceeded") from exc
 
     if proc.returncode != 0:
-        detail = stderr.decode("utf-8", errors="replace")[:500]
-        raise ExperimentExecutionError(detail or f"worker exit {proc.returncode}")
+        failure = classify_worker_failure(
+            proc.returncode,
+            stderr.decode("utf-8", errors="replace"),
+        )
+        raise ExperimentExecutionError(failure.message, failure=failure)
 
     try:
         data: dict[str, Any] = json.loads(stdout.decode("utf-8"))
