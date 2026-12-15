@@ -5,6 +5,7 @@
 **Branch:** `stabilitas-iteration-3`  
 **Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
 **OBSERVATIO tip:** `fa4f191`  
+**MUNITIO tip:** `153939d`  
 **PR:** https://github.com/sempervent/anthropos/pull/2  
 
 ## MUNITIO checkpoints
@@ -19,7 +20,7 @@
 | H6 — security headers, production CORS off, threat model docs | done (no auth) |
 | H7 — CI Trivy + CycloneDX SBOM + pip-audit + npm audit | in CI |
 | H8 — `scripts/verify-container.sh` + production Playwright | passed locally (linux/arm64) |
-| H9 — CI container + security jobs | push pending — inspect Actions after push |
+| H9 — CI container + security jobs | **success** — https://github.com/sempervent/anthropos/actions/runs/49449759599 |
 | H10 — benchmarks | partial — `experiments/munitio-benchmarks/measurements-host-arm64.json` |
 
 ### Deterministic digests (instrumentation baseline)
@@ -36,8 +37,8 @@ RUN_PRODUCTION_E2E=1 ./scripts/verify-container.sh
 
 ### Next executable action
 
-1. Push MUNITIO commits to `stabilitas-iteration-3` and confirm PR #2 CI (container, security, Playwright production).
-2. User review of PR #2 (do not merge from agent).
+1. User review of PR #2 (do not merge from agent).
+2. Optional: run `docker buildx bake arm64` / `amd64` release targets and record cross-arch image sizes.
 
 ## OBSERVATIO (D1–D7)
 
