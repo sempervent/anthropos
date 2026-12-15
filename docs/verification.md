@@ -19,7 +19,15 @@ Builds the production image, starts an isolated Compose project, exercises healt
 Optional production UI smoke (when stack is up on port 18080):
 
 ```bash
-cd frontend && ANTHROPOS_E2E_BASE_URL=http://127.0.0.1:18080 npx playwright test e2e/production.spec.ts
+RUN_PRODUCTION_E2E=1 ./scripts/verify-container.sh
+# or:
+cd frontend && ANTHROPOS_E2E_BASE_URL=http://127.0.0.1:18080 npx playwright test -c playwright.production.config.ts
+```
+
+API acceptance matrix after stack is running:
+
+```bash
+./scripts/perspicuitas-matrix.sh
 ```
 
 ## Simulation digests

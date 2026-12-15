@@ -1,4 +1,4 @@
-import type { ExperimentResult, Scenario } from './types'
+import type { AgentSnap, ExperimentResult, Scenario } from './types'
 
 export async function fetchScenarios(): Promise<Scenario[]> {
   const r = await fetch('/api/v1/scenarios')
@@ -28,6 +28,16 @@ export type RunParams = {
   cooperationMean: number
   sharingEnabled: boolean
   exchangeEnabled: boolean
+  /** Comma-separated individual IDs (max 8) for pre-run decision tracing. */
+  decisionTraceAgents: string
+}
+
+function parseDecisionTraceAgents(raw: string): number[] {
+  const ids = raw
+    .split(/[,;\s]+/)
+    .map((part) => Number.parseInt(part.trim(), 10))
+    .filter((n) => Number.isFinite(n) && n > 0)
+  return [...new Set(ids)].slice(0, 8)
 }
 
 export const NORMALIZED_MULTIGEN_REFERENCE: Pick<
@@ -77,6 +87,16 @@ export const defaultParams: RunParams = {
   cooperationMean: 0.35,
   sharingEnabled: true,
   exchangeEnabled: true,
+  decisionTraceAgents: '',
+}
+
+function attachTraceAgents(run: Record<string, unknown>, params: RunParams): void {
+  const traceIds = parseDecisionTraceAgents(params.decisionTraceAgents)
+  if (traceIds.length === 0) return
+  run.decision_trace_agents = traceIds
+  const exportBlock = (run.export as Record<string, unknown> | undefined) ?? {}
+  exportBlock.include_decision_traces = true
+  run.export = exportBlock
 }
 
 export function buildRunRequestBody(params: RunParams) {
@@ -95,6 +115,7 @@ export function buildRunRequestBody(params: RunParams) {
     if (params.snapshotInterval > 0) {
       run.snapshot_interval = params.snapshotInterval
     }
+    attachTraceAgents(run, params)
     return {
       scenario: params.scenario,
       seed: params.seed,
@@ -108,6 +129,13 @@ export function buildRunRequestBody(params: RunParams) {
     }
   }
 
+  const run: Record<string, unknown> = {
+    seed: params.seed,
+    ticks: params.ticks,
+    snapshot_interval: effectiveInterval,
+    export: { detail_level: params.exportDetail },
+  }
+  attachTraceAgents(run, params)
   return {
     scenario: params.scenario,
     seed: params.seed,
@@ -130,12 +158,7 @@ export function buildRunRequestBody(params: RunParams) {
         sharing_enabled: params.sharingEnabled,
         exchange_enabled: params.exchangeEnabled,
       },
-      run: {
-        seed: params.seed,
-        ticks: params.ticks,
-        snapshot_interval: effectiveInterval,
-        export: { detail_level: params.exportDetail },
-      },
+      run,
     },
   }
 }
@@ -188,14 +211,36 @@ export function hydrateExperimentPayload(
   const det = result.deterministic
   const catalog =
     (det as { agent_catalog?: Record<string, Record<string, unknown>> }).agent_catalog ?? {}
+  const expandAgent = (row: Record<string, unknown>) => {
+    const id = Number(row.id)
+    const base = catalog[String(id)] ?? catalog[id] ?? {}
+    const merged = { ...base, ...row } as AgentSnap & {
+      intention_kind?: string
+      intention_target?: number
+      repro_ineligible?: string[]
+    }
+    if (!merged.intention && merged.intention_kind) {
+      merged.intention = {
+        kind: merged.intention_kind,
+        target_agent_id: merged.intention_target ?? null,
+        started_tick: 0,
+        expires_tick: 0,
+      }
+    }
+    if (!merged.reproductive_eligibility && merged.repro_ineligible?.length) {
+      merged.reproductive_eligibility = {
+        reproductive_age: !merged.repro_ineligible.includes('reproductive_age'),
+        cooldown_ok: !merged.repro_ineligible.includes('cooldown_ok'),
+        physiological_ok: !merged.repro_ineligible.includes('physiological_ok'),
+        food_ok: !merged.repro_ineligible.includes('food_ok'),
+        fuel_ok: !merged.repro_ineligible.includes('fuel_ok'),
+      }
+    }
+    return merged
+  }
   const expandAgents = <S extends { agents: unknown[] }>(snap: S): S => ({
     ...snap,
-    agents: snap.agents.map((row) => {
-      const rec = row as Record<string, unknown>
-      const id = Number(rec.id)
-      const base = catalog[String(id)] ?? catalog[id] ?? {}
-      return { ...base, ...rec }
-    }) as S['agents'],
+    agents: snap.agents.map((row) => expandAgent(row as Record<string, unknown>)) as S['agents'],
   })
   return {
     ...result,

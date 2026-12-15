@@ -21,17 +21,18 @@ export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: 
   } = useObservatory()
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const applyDemo = () => setParams({ ...params, ...INTERACTIVE_DEMONSTRATION, exportDetail: 'standard' })
-  const applyLegacy = () => setParams({ ...params, ...LEGACY_BASELINE_DEMO, exportDetail: 'standard' })
-
-  const applyReference = () => {
+  const applyDemo = () => setParams({ ...params, ...INTERACTIVE_DEMONSTRATION })
+  const applyLegacy = () => setParams({ ...params, ...LEGACY_BASELINE_DEMO })
+  const applyReference = () =>
     setParams({
       ...params,
       ...NORMALIZED_MULTIGEN_REFERENCE,
-      exportDetail: 'standard',
       snapshotInterval: 20,
     })
-  }
+
+  const effectiveDetail =
+    (executedConfig?.run as { export?: { detail_level?: string } } | undefined)?.export
+      ?.detail_level ?? null
 
   return (
     <aside className="panel controls">
@@ -81,22 +82,48 @@ export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: 
           <option value="normalized">normalized</option>
         </select>
       </label>
+      <fieldset className="export-detail">
+        <legend>Export detail</legend>
+        <p className="export-detail-help">
+          <strong>Summary</strong> — aggregate metrics only, no individual replay (batch runs).{' '}
+          <strong>Standard replay</strong> — interactive observation with physiology, movement,
+          reproductive drive, intentions, eligibility, lineage, and core skills.{' '}
+          <strong>Full diagnostic</strong> — relationships, knowledge, and extra telemetry (decision
+          decomposition only when tracing was enabled for selected individuals before the run).
+        </p>
+        <label>
+          Detail level
+          <select
+            value={params.exportDetail}
+            onChange={(e) =>
+              setParams({
+                ...params,
+                exportDetail: e.target.value as RunParams['exportDetail'],
+              })
+            }
+          >
+            <option value="summary">Summary (no replay)</option>
+            <option value="standard">Standard replay (default)</option>
+            <option value="full">Full diagnostic</option>
+          </select>
+        </label>
+        {effectiveDetail && (
+          <p className="muted footnote">Last run executed as: {effectiveDetail}</p>
+        )}
+      </fieldset>
       <label>
-        Export detail
-        <select
-          value={params.exportDetail}
-          onChange={(e) =>
-            setParams({
-              ...params,
-              exportDetail: e.target.value as RunParams['exportDetail'],
-            })
-          }
-        >
-          <option value="summary">summary</option>
-          <option value="standard">standard</option>
-          <option value="full">full</option>
-        </select>
+        Decision trace individuals (IDs, max 8)
+        <input
+          type="text"
+          placeholder="e.g. 1, 4, 12"
+          value={params.decisionTraceAgents}
+          onChange={(e) => setParams({ ...params, decisionTraceAgents: e.target.value })}
+        />
       </label>
+      <p className="export-detail-help">
+        Utility decomposition is recorded only during execution for the listed individuals. Playback
+        selection cannot reconstruct untraced decisions.
+      </p>
       <label>
         Snapshot interval (0 = auto)
         <input

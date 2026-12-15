@@ -6,6 +6,32 @@ from fastapi.testclient import TestClient
 
 from anthropos.api.app import create_app
 from anthropos.models.api_override import RunConfigOverride, SimulationConfigOverride
+from anthropos.runtime_settings import DEFAULT_MAX_RESPONSE_BYTES
+
+
+def test_limits_endpoint_default_response_budget() -> None:
+    client = TestClient(create_app())
+    r = client.get("/api/v1/limits")
+    assert r.status_code == 200
+    assert r.json()["max_response_bytes"] == DEFAULT_MAX_RESPONSE_BYTES
+
+
+def test_client_cannot_raise_response_budget_above_server() -> None:
+    client = TestClient(create_app())
+    body = {
+        "scenario": "interactive_demonstration",
+        "seed": 1,
+        "ticks": 10,
+        "config": {
+            "run": {
+                "export": {"detail_level": "standard", "max_response_bytes": 50_000_000},
+            },
+        },
+    }
+    r = client.post("/api/v1/experiments/run", json=body)
+    assert r.status_code == 200
+    executed = r.json()["deterministic"]["executed_config"]
+    assert executed["run"]["export"]["max_response_bytes"] <= DEFAULT_MAX_RESPONSE_BYTES
 
 
 def test_malformed_json_body() -> None:

@@ -33,6 +33,45 @@ def test_select_replay_preserves_endpoints() -> None:
     assert chosen[-1] == 120
 
 
+def test_standard_replay_retains_reproductive_telemetry() -> None:
+    snap = {
+        "tick": 10,
+        "agents": [
+            {
+                "id": 1,
+                "x": 1,
+                "y": 1,
+                "alive": True,
+                "energy": 10,
+                "current_action": "rest",
+                "reproductive_drive": 0.42,
+                "intention": {"kind": "seek_partner", "target_agent_id": 2},
+                "reproductive_eligibility": {"reproductive_age": True, "cooldown_ok": True},
+                "developmental_stage": "adult",
+            },
+        ],
+        "world_food": 1,
+        "world_fuel": 0,
+    }
+    from anthropos.experiments.replay_delivery import slim_snapshot
+
+    slim = slim_snapshot(
+        snap,
+        include_resource_grids=False,
+        detailed_agents=False,
+        use_catalog=True,
+    )
+    agent = slim["agents"][0]
+    assert agent["reproductive_drive"] == 0.42
+    assert agent["intention_kind"] == "seek_partner"
+    assert "repro_ineligible" not in agent
+    assert agent["developmental_stage"] == "adult"
+
+
+def test_target_frame_count_scales_for_long_runs() -> None:
+    assert target_replay_frame_count(2000) >= 100
+
+
 def test_prepare_replay_delivers_minimum_frames() -> None:
     raw = [_snap(tick) for tick in range(0, 601, 5)]
     final = _snap(601)

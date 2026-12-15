@@ -741,7 +741,11 @@ class Simulation:
         return {
             "tick": self.tick,
             "agents": [
-                a.snapshot_dict(self.tick, detailed=detailed_agents)
+                a.snapshot_dict(
+                    self.tick,
+                    detailed=detailed_agents,
+                    demography=self.config.demography,
+                )
                 for a in sorted(self.agents.values(), key=lambda x: x.id)
             ],
             "food": self.world.food_array(),

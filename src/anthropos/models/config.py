@@ -153,7 +153,7 @@ class APIConstraints(BaseModel):
     max_snapshot_count: int = 2_500
     max_event_retention: int = 50_000
     max_decision_trace_agents: int = 8
-    max_response_bytes: int = 2_000_000
+    max_response_bytes: int = 10_000_000
     max_work_units: int = 80_000_000
     max_concurrent_runs: int = 2
     max_queued_runs: int = 4

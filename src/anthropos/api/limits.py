@@ -73,8 +73,8 @@ def validate_for_api(cfg: SimulationConfig, limits: APIConstraints) -> None:
         raise APIValidationError(
             f"event_retention {cfg.run.event_retention} exceeds {limits.max_event_retention}"
         )
-    max_resp = min(cfg.run.export.max_response_bytes, limits.max_response_bytes)
-    cfg.run.export.max_response_bytes = max_resp
+    if cfg.run.export.max_response_bytes > limits.max_response_bytes:
+        cfg.run.export.max_response_bytes = limits.max_response_bytes
     units = estimate_work_units(cfg)
     if units > limits.max_work_units:
         raise APIValidationError(
