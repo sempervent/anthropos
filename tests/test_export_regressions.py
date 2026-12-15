@@ -6,7 +6,6 @@ import json
 
 from anthropos.experiments.export import (
     enforce_http_experiment_envelope,
-    enforce_size_limit,
     strip_resource_grids,
 )
 from anthropos.experiments.runner import run_experiment
