@@ -114,6 +114,16 @@ export function Inspector({ agent, events, playbackTick, decisionTrace }: Props)
               </dd>
             </>
           )}
+          {agent.last_decision_components && agent.last_decision_components.length > 0 && (
+            <>
+              <dt>Utility decomposition</dt>
+              <dd>
+                <pre style={{ fontSize: '0.75rem', overflow: 'auto' }}>
+                  {JSON.stringify(agent.last_decision_components, null, 2)}
+                </pre>
+              </dd>
+            </>
+          )}
         </dl>
       )}
       {tab === 'dispositions' && (

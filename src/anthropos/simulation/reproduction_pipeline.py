@@ -33,6 +33,27 @@ class ReproductionPipelineDiagnostics:
 
     eligibility_ticks: Counter[int] = field(default_factory=Counter)
     opportunity_ticks: Counter[int] = field(default_factory=Counter)
+    by_generation: dict[int, dict[str, int]] = field(default_factory=dict)
+
+    _GEN_KEYS = frozenset(
+        {
+            "reproductive_age",
+            "physiological_ok",
+            "resource_ok",
+            "partner_mutually_eligible",
+            "candidate_generated",
+            "candidate_won",
+            "succeeded",
+            "deaths",
+            "births",
+        }
+    )
+
+    def inc_generation(self, generation: int, key: str, amount: int = 1) -> None:
+        if key not in self._GEN_KEYS:
+            return
+        bucket = self.by_generation.setdefault(generation, {})
+        bucket[key] = bucket.get(key, 0) + amount
 
     def note_tick_sample(self, living: int) -> None:
         self.living_samples += living
@@ -104,4 +125,5 @@ class ReproductionPipelineDiagnostics:
                 if self.opportunity_ticks
                 else 0.0
             ),
+            "by_generation": dict(self.by_generation),
         }

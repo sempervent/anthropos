@@ -136,7 +136,10 @@ class BehaviorEngine:
         eu = self._urgency_energy(agent)
         fu = self._urgency_food(agent)
         fl_u = self._urgency_fuel(agent, needs_fuel)
-        normalized = self.config.decision_ruleset == DecisionRuleset.NORMALIZED
+        ruleset = self.config.decision_ruleset
+        normalized = ruleset == DecisionRuleset.NORMALIZED
+        trace_detail = agent.id in self._trace_ids
+        component_rows: list[dict[str, object]] = []
 
         if normalized:
             rest_u = utility_norm.rest_utility(agent, self.agent_cfg, d.risk_tolerance)
@@ -209,7 +212,12 @@ class BehaviorEngine:
             tx, ty = agent.intention.target_xy
             dist = abs(tx - agent.x) + abs(ty - agent.y)
             if dist > 0 and world.get_cell(tx, ty) is not None:
-                intent_u = self.demography.partner_seeking.move_priority_boost / max(dist, 1)
+                raw_intent = self.demography.partner_seeking.move_priority_boost / max(dist, 1)
+                intent_u = (
+                    min(0.42, raw_intent * 0.22)
+                    if normalized
+                    else raw_intent
+                )
                 if intent_u > best_move_u:
                     best_move_u = intent_u
                     best_move = (tx, ty)
@@ -226,13 +234,26 @@ class BehaviorEngine:
                 )
                 if self.mech.kin_preference and agent.parent_ids and other.id in agent.parent_ids:
                     recip += self.social_cfg.kin_preference_weight
-                share_u = (
-                    d.cooperation * 0.5
-                    + d.sociability * 0.3
-                    + recip * 0.4
-                    - fu * 0.5
-                    - d.resource_conservation * 0.3
-                )
+                if normalized:
+                    comp, share_u = utility_norm.share_utility_components(
+                        agent,
+                        other,
+                        1,
+                        self.agent_cfg,
+                        self.inter_cfg,
+                        recip,
+                        d,
+                    )
+                    if trace_detail:
+                        component_rows.append(comp.as_dict())
+                else:
+                    share_u = (
+                        d.cooperation * 0.5
+                        + d.sociability * 0.3
+                        + recip * 0.4
+                        - fu * 0.5
+                        - d.resource_conservation * 0.3
+                    )
                 if share_u > 0.15:
                     candidates.append(
                         CandidateAction(
@@ -247,9 +268,24 @@ class BehaviorEngine:
                 has_food_surplus = agent.food > self.agent_cfg.metabolism_food_per_tick * 6
                 needs_fuel_self = agent.fuel < 4
                 if has_food_surplus and needs_fuel_self and other.fuel > 4:
-                    ex_u = d.cooperation * 0.3 + agent.reciprocity_with(
+                    recip = agent.reciprocity_with(
                         other.id, self.inter_cfg.reciprocity_initial, self.mech.social_memory
-                    ) * 0.3
+                    )
+                    offer = self.inter_cfg.default_exchange_food
+                    want = self.inter_cfg.default_exchange_fuel
+                    if normalized:
+                        comp, ex_u = utility_norm.exchange_utility_components(
+                            agent,
+                            self.agent_cfg,
+                            recip,
+                            d,
+                            offer,
+                            want,
+                        )
+                        if trace_detail:
+                            component_rows.append(comp.as_dict())
+                    else:
+                        ex_u = d.cooperation * 0.3 + recip * 0.3
                     candidates.append(
                         CandidateAction(
                             ActionType.EXCHANGE,
@@ -289,10 +325,13 @@ class BehaviorEngine:
         if self.pipeline and self.demography.pipeline_diagnostics:
             pipe = self.pipeline
             elig = agent.reproductive_eligibility
+            gen = agent.generation
             if all(elig.get(k) is True for k in ("reproductive_age", "cooldown_ok")):
                 pipe.reproductive_age += 1
+                pipe.inc_generation(gen, "reproductive_age")
                 if elig.get("physiological_ok"):
                     pipe.physiological_ok += 1
+                    pipe.inc_generation(gen, "physiological_ok")
                 if (
                     elig.get("physiological_ok")
                     and elig.get("food_ok")
@@ -300,17 +339,33 @@ class BehaviorEngine:
                 ):
                     pipe.resource_ok += 1
                     pipe.cooldown_ok += 1
+                    pipe.inc_generation(gen, "resource_ok")
             if perceived:
                 pipe.partner_in_perception += 1
             if in_range:
                 pipe.partner_in_interaction_range += 1
             if mutual:
                 pipe.partner_mutually_eligible += 1
+                pipe.inc_generation(agent.generation, "partner_mutually_eligible")
                 pipe.opportunity_ticks[agent.id] += 1
 
         if can_interact and mutual:
             partner = mutual[0]
-            if self.demography.drive.enabled:
+            if normalized:
+                comp, repro_u = utility_norm.reproduce_utility_components(
+                    agent,
+                    self.agent_cfg,
+                    self.demography,
+                    d,
+                    self.demography.drive,
+                )
+                if trace_detail:
+                    component_rows.append(comp.as_dict())
+                if not comp.eligible:
+                    repro_u = 0.0
+                else:
+                    repro_u = comp.final_utility
+            elif self.demography.drive.enabled:
                 repro_u = (
                     0.15
                     + d.sociability * 0.2
@@ -321,7 +376,8 @@ class BehaviorEngine:
                 )
                 drive_cfg = self.demography.drive
                 if (
-                    agent.reproductive_drive >= drive_cfg.opportunity_drive_threshold
+                    not normalized
+                    and agent.reproductive_drive >= drive_cfg.opportunity_drive_threshold
                     and drive_cfg.opportunity_utility_bonus > 0
                 ):
                     repro_u += drive_cfg.opportunity_utility_bonus
@@ -335,10 +391,12 @@ class BehaviorEngine:
             if self.pipeline and self.demography.pipeline_diagnostics:
                 self.pipeline.candidate_generated += 1
                 self.pipeline.candidate_scored += 1
+                self.pipeline.inc_generation(agent.generation, "candidate_generated")
                 self.pipeline.utility_reproduce.append(repro_u)
-            candidates.append(
-                CandidateAction(ActionType.REPRODUCE, repro_u, target=partner.id)
-            )
+            if repro_u > 0.0 or not normalized:
+                candidates.append(
+                    CandidateAction(ActionType.REPRODUCE, repro_u, target=partner.id)
+                )
         elif can_interact and self.pipeline and self.demography.pipeline_diagnostics:
             elig = agent.reproductive_eligibility
             if (
@@ -355,7 +413,12 @@ class BehaviorEngine:
             and nearby_agents
         ):
             partner = nearby_agents[0]
-            coop_u = d.cooperation * 0.35 + d.sociability * 0.25
+            if normalized:
+                comp, coop_u = utility_norm.coop_gather_components(d)
+                if trace_detail:
+                    component_rows.append(comp.as_dict())
+            else:
+                coop_u = d.cooperation * 0.35 + d.sociability * 0.25
             candidates.append(CandidateAction(ActionType.COOP_GATHER, coop_u, target=partner.id))
 
         if (
@@ -365,7 +428,17 @@ class BehaviorEngine:
             and nearby_agents
         ):
             partner = nearby_agents[0]
-            know_u = d.sociability * 0.2 + d.cooperation * 0.15
+            if normalized:
+                comp, know_u = utility_norm.knowledge_transmit_components(
+                    agent,
+                    d,
+                    self.config.knowledge.transmission_energy_cost,
+                    self.agent_cfg,
+                )
+                if trace_detail:
+                    component_rows.append(comp.as_dict())
+            else:
+                know_u = d.sociability * 0.2 + d.cooperation * 0.15
             candidates.append(
                 CandidateAction(ActionType.TRANSMIT_KNOWLEDGE, know_u, target=partner.id)
             )
@@ -377,6 +450,7 @@ class BehaviorEngine:
         if (
             repro_cands
             and self.demography.legacy_competitor_cap
+            and not normalized
             and eu < 0.72
             and fu < 0.6
         ):
@@ -397,6 +471,8 @@ class BehaviorEngine:
         agent.last_decision_utilities = [
             {"action": c.action.value, "utility": round(c.utility, 4)} for c in candidates[:12]
         ]
+        if trace_detail:
+            agent.last_decision_components = component_rows
         if self.pipeline and self.demography.pipeline_diagnostics:
             self.pipeline.utility_winner.append(chosen.utility)
             repro_candidates = [c for c in candidates if c.action == ActionType.REPRODUCE]
@@ -404,6 +480,7 @@ class BehaviorEngine:
                 self.pipeline.utility_when_reproduce_lost.append(repro_candidates[0].utility)
             if chosen.action == ActionType.REPRODUCE:
                 self.pipeline.candidate_won += 1
+                self.pipeline.inc_generation(agent.generation, "candidate_won")
 
         if agent.id in self._trace_ids:
             self.traces.append(

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from anthropos.models.config import AgentConfig
-from anthropos.simulation.agents import Agent
+from anthropos.models.config import AgentConfig, InteractionConfig
+from anthropos.models.vita import ReproductiveDriveConfig, VitaDemographyConfig
+from anthropos.simulation.agents import Agent, Dispositions
+from anthropos.simulation.decision_components import UtilityComponents
 from anthropos.simulation.world import World
+
+STOCHASTIC_SCALE = 0.06
 
 
 def _food_target(agent_cfg: AgentConfig) -> float:
@@ -29,6 +33,14 @@ def marginal_inventory_gain(current: int, delta: int, target: float) -> float:
     before = saturation(float(current), target)
     after = saturation(float(current + delta), target)
     return max(0.0, after - before)
+
+
+def marginal_inventory_loss(current: int, spend: int, target: float) -> float:
+    if spend <= 0:
+        return 0.0
+    before = saturation(float(current), target)
+    after = saturation(float(max(0, current - spend)), target)
+    return max(0.0, before - after)
 
 
 def urgency_energy(agent: Agent, agent_cfg: AgentConfig) -> float:
@@ -93,8 +105,135 @@ def expected_move_utility(
 
 
 def rest_utility(agent: Agent, agent_cfg: AgentConfig, risk_tolerance: float) -> float:
+    comp, score = rest_utility_components(agent, agent_cfg, risk_tolerance)
+    return score
+
+
+def rest_utility_components(
+    agent: Agent, agent_cfg: AgentConfig, risk_tolerance: float
+) -> tuple[UtilityComponents, float]:
     eu = urgency_energy(agent, agent_cfg)
-    base = eu * 0.9 + (1.0 - risk_tolerance) * 0.15
+    comp = UtilityComponents(action="rest")
+    comp.need_improvements = {"energy": eu}
+    comp.need_weights = {"energy": 1.0}
+    comp.disposition_modifier = (1.0 - risk_tolerance) * 0.12
     if agent.food <= agent_cfg.metabolism_food_per_tick * 2:
-        base *= 0.55
-    return min(1.5, base)
+        comp.need_weights["energy"] *= 0.55
+    score = min(1.2, comp.recompute_base())
+    comp.final_utility = score
+    return comp, score
+
+
+def share_utility_components(
+    agent: Agent,
+    recipient: Agent,
+    amount: int,
+    agent_cfg: AgentConfig,
+    inter_cfg: InteractionConfig,
+    reciprocity: float,
+    dispositions: Dispositions,
+) -> tuple[UtilityComponents, float]:
+    fu = urgency_food(agent, agent_cfg)
+    comp = UtilityComponents(action="share")
+    if agent.food <= amount + 1:
+        comp.eligible = False
+        comp.exclusion_reason = "insufficient_food"
+        return comp, 0.0
+    transfer_gain = marginal_inventory_gain(recipient.food, amount, _food_target(agent_cfg))
+    comp.need_improvements = {"partner_food": transfer_gain}
+    comp.need_weights = {"partner_food": 0.35 + dispositions.sociability * 0.2}
+    comp.resource_costs = {"food": amount / max(_food_target(agent_cfg), 1)}
+    comp.disposition_modifier = (
+        dispositions.cooperation * 0.12 + reciprocity * 0.15 - fu * 0.25
+    )
+    score = max(0.0, min(1.1, comp.recompute_base()))
+    comp.final_utility = score
+    return comp, score
+
+
+def exchange_utility_components(
+    agent: Agent,
+    agent_cfg: AgentConfig,
+    reciprocity: float,
+    dispositions: Dispositions,
+    offer_food: int,
+    want_fuel: int,
+) -> tuple[UtilityComponents, float]:
+    comp = UtilityComponents(action="exchange")
+    food_gain = marginal_inventory_gain(agent.fuel, want_fuel, _fuel_target(agent_cfg))
+    food_loss = offer_food / max(_food_target(agent_cfg), 1)
+    comp.need_improvements = {"fuel": food_gain}
+    comp.need_weights = {"fuel": 0.5}
+    comp.resource_costs = {"food": food_loss}
+    comp.disposition_modifier = dispositions.cooperation * 0.1 + reciprocity * 0.12
+    score = max(0.0, min(1.0, comp.recompute_base()))
+    comp.final_utility = score
+    return comp, score
+
+
+def coop_gather_components(dispositions: Dispositions) -> tuple[UtilityComponents, float]:
+    comp = UtilityComponents(action="coop_gather")
+    comp.need_improvements = {"yield_bonus": 0.15}
+    comp.need_weights = {"yield_bonus": 1.0}
+    comp.disposition_modifier = dispositions.cooperation * 0.18 + dispositions.sociability * 0.1
+    score = max(0.0, min(0.85, comp.recompute_base()))
+    comp.final_utility = score
+    return comp, score
+
+
+def knowledge_transmit_components(
+    agent: Agent,
+    dispositions: Dispositions,
+    knowledge_energy_cost: int,
+    agent_cfg: AgentConfig,
+) -> tuple[UtilityComponents, float]:
+    comp = UtilityComponents(action="transmit_knowledge")
+    comp.need_improvements = {"social": 0.08}
+    comp.need_weights = {"social": 1.0}
+    comp.energy_costs = knowledge_energy_cost / max(agent_cfg.max_energy, 1)
+    comp.disposition_modifier = dispositions.sociability * 0.12 + dispositions.cooperation * 0.08
+    score = max(0.0, min(0.7, comp.recompute_base()))
+    comp.final_utility = score
+    return comp, score
+
+
+def reproduce_utility_components(
+    agent: Agent,
+    agent_cfg: AgentConfig,
+    demography: VitaDemographyConfig,
+    dispositions: Dispositions,
+    drive_cfg: ReproductiveDriveConfig,
+) -> tuple[UtilityComponents, float]:
+    comp = UtilityComponents(action="reproduce")
+    fu = urgency_food(agent, agent_cfg)
+    eu = urgency_energy(agent, agent_cfg)
+    security = max(0.0, 1.0 - fu - eu * 0.5)
+    food_spend = agent_cfg.reproduction_food_cost + demography.min_food_margin
+    if security < 0.35 or agent.food < food_spend + 2:
+        comp.eligible = False
+        comp.exclusion_reason = "resource_margin_insufficient"
+        comp.final_utility = 0.0
+        return comp, 0.0
+    comp.need_improvements = {
+        "lineage_continuation": marginal_inventory_gain(
+            int(agent.offspring_count), 1, 4.0
+        ),
+        "resource_security": security,
+    }
+    comp.need_weights = {"lineage_continuation": 0.35, "resource_security": 0.4}
+    food_cost = marginal_inventory_loss(agent.food, food_spend, _food_target(agent_cfg))
+    fuel_spend = max(0, agent_cfg.reproduction_fuel_cost)
+    fuel_cost = marginal_inventory_loss(agent.fuel, fuel_spend, _fuel_target(agent_cfg))
+    energy_spend = agent_cfg.reproduction_energy_cost
+    energy_cost = marginal_inventory_loss(
+        int(agent.energy), energy_spend, float(agent_cfg.max_energy)
+    )
+    comp.resource_costs = {"food": food_cost, "fuel": fuel_cost}
+    comp.energy_costs = energy_cost
+    drive_term = 0.0
+    if demography.drive.enabled:
+        drive_term = min(0.22, agent.reproductive_drive * drive_cfg.utility_weight * 0.12)
+    comp.disposition_modifier = dispositions.sociability * 0.1 + drive_term
+    score = max(0.0, min(1.15, comp.recompute_base()))
+    comp.final_utility = score
+    return comp, score
