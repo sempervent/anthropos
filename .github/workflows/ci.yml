@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: SOURCE_REVISION=${{ github.sha }} docker buildx bake --load
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: anthropos:local
           format: sarif
@@ -105,7 +105,7 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: "0"
       - name: Trivy SBOM
-        uses: aquasecurity/trivy-action@6c4e903231d955f393569484fea18304fc096741
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: anthropos:local
           format: cyclonedx
@@ -125,5 +125,10 @@ jobs:
           uv sync --locked --extra dev
           uv pip install pip-audit
           uv run pip-audit
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
       - working-directory: frontend
-        run: npm audit --audit-level=high
+        run: |
+          npm ci
+          npm audit --audit-level=high
