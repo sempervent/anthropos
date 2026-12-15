@@ -238,12 +238,40 @@ button:disabled {
   font-size: 0.8rem;
 }
 
+.world-canvas-wrap {
+  position: relative;
+}
+
+.world-canvas-toolbar {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.world-canvas-toolbar button {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+}
+
 .world-canvas {
   width: 100%;
   border: 1px solid #243028;
   border-radius: 6px;
-  cursor: crosshair;
   background: #0a0c0d;
+  touch-action: none;
+}
+
+.world-canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.4rem;
+  background: rgba(12, 16, 18, 0.92);
+  border: 1px solid #3a5044;
+  border-radius: 4px;
+  color: #e8f0ea;
+  max-width: 16rem;
 }
 
 .analytics {

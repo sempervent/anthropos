@@ -10,6 +10,7 @@ import { SocietasPanel } from './components/SocietasPanel'
 import { VitaObservatory } from './components/VitaObservatory'
 import { WorldCanvas } from './components/WorldCanvas'
 import { ObservatoryProvider, useObservatory } from './observatory/ObservatoryContext'
+import { experimentStatus } from './observatory/experimentStatus'
 import type { Scenario } from './types'
 import './App.css'
 
@@ -52,7 +53,10 @@ function ObservatoryShell({
     agentIndex,
     perspective,
     replayable,
+    error,
   } = useObservatory()
+
+  const status = experimentStatus(loading, result, error)
 
   const birthHighlights = useMemo(() => {
     if (!result) return []
@@ -83,11 +87,8 @@ function ObservatoryShell({
           <p className="tagline">OBSERVATIO — field observatory for modeled societies</p>
         </div>
         <div className="status">
-          {loading
-            ? 'Running experiment…'
-            : result
-              ? `Termination: ${result.deterministic.termination}`
-              : 'Idle'}
+          <div>{status.headline}</div>
+          {status.detail && <div className="status-detail">{status.detail}</div>}
         </div>
       </header>
 

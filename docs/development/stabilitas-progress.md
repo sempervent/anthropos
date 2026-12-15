@@ -5,7 +5,8 @@
 **Branch:** `stabilitas-iteration-3`  
 **Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
 **OBSERVATIO tip:** `fa4f191`  
-**MUNITIO tip:** `153939d`  
+**MUNITIO tip:** `b1d4b20`  
+**USABILITAS:** in progress (canvas interaction + replay delivery)  
 **PR:** https://github.com/sempervent/anthropos/pull/2  
 
 ## MUNITIO checkpoints

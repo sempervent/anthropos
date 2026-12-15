@@ -120,6 +120,35 @@ SCENARIOS: dict[str, tuple[ScenarioMeta, SimulationConfig]] = {
         ),
         _vita_preset(DemographyPreset.MULTIGENERATIONAL_REFERENCE),
     ),
+    "interactive_demonstration": (
+        ScenarioMeta(
+            id="interactive_demonstration",
+            name="Interactive demonstration",
+            description=(
+                "Normalized ruleset, moderate resources, and compact world sized for "
+                "responsive observatory replay in the browser."
+            ),
+        ),
+        SimulationConfig(
+            decision_ruleset=DecisionRuleset.NORMALIZED,
+            model_ruleset=ModelRuleset.PHASE2,
+            world=_base().world.model_copy(
+                update={
+                    "width": 40,
+                    "height": 30,
+                    "resource_abundance": 1.45,
+                    "fragmentation": 0.12,
+                }
+            ),
+            agents=_base().agents.model_copy(update={"initial_population": 48}),
+            demography=apply_demography_preset(
+                _base().demography, DemographyPreset.MULTIGENERATIONAL_REFERENCE
+            ),
+            run=_base().run.model_copy(
+                update={"ticks": 120, "snapshot_interval": 2, "stop_on_extinction": True}
+            ),
+        ),
+    ),
 }
 
 

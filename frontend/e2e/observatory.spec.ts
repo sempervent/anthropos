@@ -15,7 +15,9 @@ test('observatory playback and perspectives', async ({ page }) => {
   await page.getByLabel('Tick limit').fill('35')
   await page.getByRole('checkbox', { name: /Respect scenario preset/ }).check()
   await page.getByRole('button', { name: 'Run experiment' }).click()
-  await expect(page.getByText('Termination:')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
+    timeout: 60_000,
+  })
   await expect(page.locator('.world-canvas')).toBeVisible()
   await page.locator('.world-canvas').click({ position: { x: 120, y: 120 } })
   await page.getByRole('button', { name: 'Step +' }).click()

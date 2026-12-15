@@ -6,6 +6,10 @@ import json
 from typing import Any
 
 from anthropos.experiments.natural_history import build_natural_history
+from anthropos.experiments.replay_delivery import (
+    prepare_replay_snapshots,
+    target_replay_frame_count,
+)
 from anthropos.models.societas import ExportDetailLevel
 from anthropos.simulation.engine import Simulation
 
@@ -50,30 +54,42 @@ def build_deterministic_payload(
             )
         return payload
 
-    snapshots = sim.snapshots
+    detailed = exp.detail_level == ExportDetailLevel.FULL
+    raw_snapshots = list(sim.snapshots)
+    final_snapshot = sim.snapshot(detailed_agents=detailed)
+    if not detailed:
+        for s in raw_snapshots:
+            s["agents"] = [
+                {k: v for k, v in a.items() if k not in ("knowledge", "relationships")}
+                for a in s["agents"]
+            ]
+        final_snapshot["agents"] = [
+            {k: v for k, v in a.items() if k not in ("knowledge", "relationships")}
+            for a in final_snapshot["agents"]
+        ]
+
     if exp.separate_static_world:
         payload["world_static"] = sim.world_static()
-        detailed = exp.detail_level == ExportDetailLevel.FULL
-        snapshots = [
-            {**s, "agents": [a for a in s["agents"]]} for s in snapshots
-        ]
-        for s in snapshots:
-            if not detailed:
-                s["agents"] = [
-                    {k: v for k, v in a.items() if k not in ("knowledge", "relationships")}
-                    for a in s["agents"]
-                ]
 
     if exp.include_snapshots:
+        snapshots, agent_catalog, replay_meta = prepare_replay_snapshots(
+            raw_snapshots,
+            final_snapshot,
+            final_tick=sim.tick,
+            detailed_agents=detailed,
+        )
+        if agent_catalog:
+            payload["agent_catalog"] = agent_catalog
         if exp.max_snapshots and len(snapshots) > exp.max_snapshots:
             step = max(1, len(snapshots) // exp.max_snapshots)
             snapshots = snapshots[::step][: exp.max_snapshots]
+            replay_meta["capped_by_max_snapshots"] = exp.max_snapshots
         payload["snapshots"] = snapshots
+        payload["replay"] = replay_meta
     else:
         payload["snapshots"] = []
 
-    detailed = exp.detail_level == ExportDetailLevel.FULL
-    payload["final_state"] = sim.snapshot(detailed_agents=detailed)
+    payload["final_state"] = final_snapshot
     if exp.separate_static_world:
         payload["final_state"].pop("terrain", None)
 
@@ -150,20 +166,40 @@ def enforce_size_limit(
             current["export_size"] = meta
             return current
         snaps = current.get("snapshots", [])
-        if len(snaps) > 3:
-            current["snapshots"] = snaps[::2]
+        completed = int(current.get("final_tick") or 0)
+        floor = max(2, min(len(snaps), target_replay_frame_count(completed)))
+        if len(snaps) > floor:
+            step = max(2, len(snaps) // floor)
+            thinned = snaps[::step]
+            if thinned[0] != snaps[0]:
+                thinned = [snaps[0], *thinned]
+            if thinned[-1] != snaps[-1]:
+                thinned = [*thinned, snaps[-1]]
+            current["snapshots"] = thinned[: max(floor, len(thinned))]
             note("downsampled_snapshots")
             _rebuild_natural_history(current, snapshot_interval)
             continue
         evs = current.get("events", [])
+        if len(evs) > 500:
+            current["events"] = evs[-500:]
+            note("trimmed_events_tail")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
         if len(evs) > 200:
             current["events"] = evs[-200:]
             note("trimmed_events_tail")
             _rebuild_natural_history(current, snapshot_interval)
             continue
-        if len(snaps) > 1:
-            current["snapshots"] = snaps[-1:]
-            note("minimal_snapshots")
+        if len(evs) > 80:
+            current["events"] = evs[-80:]
+            note("trimmed_events_minimal")
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        stripped = False
+        for snap in snaps:
+            stripped = stripped or snap.pop("food", None) is not None or snap.pop("fuel", None) is not None
+        if stripped:
+            note("stripped_resource_grids")
             _rebuild_natural_history(current, snapshot_interval)
             continue
         if evs:

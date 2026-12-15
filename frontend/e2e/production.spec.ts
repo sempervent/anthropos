@@ -9,10 +9,12 @@ test('production container observatory smoke', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'ANTHROPOS' })).toBeVisible()
-  await page.locator('select').first().selectOption('baseline')
-  await page.getByLabel('Tick limit').fill('25')
+  await page.getByRole('button', { name: 'Quick demonstration preset' }).click()
+  await page.getByLabel('Tick limit').fill('40')
   await page.getByRole('button', { name: 'Run experiment' }).click()
-  await expect(page.getByText('Termination:')).toBeVisible({ timeout: 120_000 })
+  await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
+    timeout: 120_000,
+  })
   await expect(page.locator('.world-canvas')).toBeVisible()
   await page.getByRole('button', { name: 'VITA' }).click()
   await page.getByRole('button', { name: 'MUNDUS' }).click()

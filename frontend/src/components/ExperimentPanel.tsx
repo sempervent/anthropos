@@ -1,5 +1,10 @@
 import { useRef } from 'react'
-import { NORMALIZED_MULTIGEN_REFERENCE, type RunParams } from '../api'
+import {
+  INTERACTIVE_DEMONSTRATION,
+  LEGACY_BASELINE_DEMO,
+  NORMALIZED_MULTIGEN_REFERENCE,
+  type RunParams,
+} from '../api'
 import { useObservatory } from '../observatory/ObservatoryContext'
 
 export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: string }[] }) {
@@ -15,6 +20,9 @@ export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: 
     replayable,
   } = useObservatory()
   const fileRef = useRef<HTMLInputElement>(null)
+
+  const applyDemo = () => setParams({ ...params, ...INTERACTIVE_DEMONSTRATION, exportDetail: 'standard' })
+  const applyLegacy = () => setParams({ ...params, ...LEGACY_BASELINE_DEMO, exportDetail: 'standard' })
 
   const applyReference = () => {
     setParams({
@@ -123,6 +131,17 @@ export function ExperimentPanel({ scenarios }: { scenarios: { id: string; name: 
         />
         Exchange enabled
       </label>
+      <p className="panel-note">
+        The interactive demonstration uses the normalized ruleset for observable movement and
+        reproduction. The scientific baseline preserves historical <code>societas_legacy</code>{' '}
+        behavior for comparison.
+      </p>
+      <button type="button" className="secondary" onClick={applyDemo}>
+        Quick demonstration preset
+      </button>
+      <button type="button" className="secondary" onClick={applyLegacy}>
+        Scientific baseline (legacy)
+      </button>
       <button type="button" className="secondary" onClick={applyReference}>
         Load normalized multigen reference
       </button>

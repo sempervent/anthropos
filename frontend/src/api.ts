@@ -41,12 +41,32 @@ export const NORMALIZED_MULTIGEN_REFERENCE: Pick<
   ticks: 2000,
 }
 
-export const defaultParams: RunParams = {
-  scenario: 'baseline',
-  seed: 42,
+export const INTERACTIVE_DEMONSTRATION: Pick<
+  RunParams,
+  'scenario' | 'respectScenarioPreset' | 'decisionRuleset' | 'ticks' | 'seed' | 'snapshotInterval'
+> = {
+  scenario: 'interactive_demonstration',
+  respectScenarioPreset: true,
+  decisionRuleset: 'normalized',
+  seed: 7,
   ticks: 120,
+  snapshotInterval: 0,
+}
+
+export const LEGACY_BASELINE_DEMO: Pick<
+  RunParams,
+  'scenario' | 'respectScenarioPreset' | 'decisionRuleset' | 'ticks' | 'seed'
+> = {
+  scenario: 'baseline',
   respectScenarioPreset: true,
   decisionRuleset: 'societas_legacy',
+  seed: 42,
+  ticks: 120,
+}
+
+export const defaultParams: RunParams = {
+  ...INTERACTIVE_DEMONSTRATION,
+  respectScenarioPreset: true,
   exportDetail: 'standard',
   snapshotInterval: 0,
   worldWidth: 48,
@@ -151,12 +171,23 @@ export function hydrateExperimentPayload(
     terrain: snap.terrain ?? terrain,
   })
   const det = result.deterministic
+  const catalog =
+    (det as { agent_catalog?: Record<string, Record<string, unknown>> }).agent_catalog ?? {}
+  const expandAgents = <S extends { agents: unknown[] }>(snap: S): S => ({
+    ...snap,
+    agents: snap.agents.map((row) => {
+      const rec = row as Record<string, unknown>
+      const id = Number(rec.id)
+      const base = catalog[String(id)] ?? catalog[id] ?? {}
+      return { ...base, ...rec }
+    }) as S['agents'],
+  })
   return {
     ...result,
     deterministic: {
       ...det,
-      snapshots: (det.snapshots ?? []).map(attach),
-      final_state: attach(det.final_state),
+      snapshots: (det.snapshots ?? []).map((s) => attach(expandAgents(s))),
+      final_state: attach(expandAgents(det.final_state)),
     },
   }
 }
