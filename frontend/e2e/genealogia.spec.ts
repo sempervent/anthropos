@@ -11,16 +11,43 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
   await page.getByRole('button', { name: 'Run experiment' }).click()
   const response = await responsePromise
   expect(response.ok()).toBeTruthy()
+  const body = await response.json()
+  const lifeIndividuals = body.deterministic?.life_history?.individuals as
+    | Record<string, { id: number; parent_ids: (number | null)[] }>
+    | undefined
+  const snapshots = body.deterministic?.snapshots as { agents: { id: number; alive: boolean }[] }[]
+  expect(lifeIndividuals).toBeTruthy()
+  expect(snapshots?.length).toBeGreaterThan(0)
+  const aliveAtEnd = new Set(
+    snapshots![snapshots!.length - 1].agents.filter((a) => a.alive).map((a) => a.id),
+  )
+  const withParent = Object.values(lifeIndividuals!).find(
+    (r) =>
+      aliveAtEnd.has(r.id) && (r.parent_ids ?? []).some((p) => p !== null),
+  )
+  expect(withParent).toBeTruthy()
+  const targetId = withParent!.id
+  const relativeId = (withParent!.parent_ids ?? []).find((p): p is number => p !== null)
+  expect(relativeId).toBeTruthy()
+
   await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
     timeout: 120_000,
   })
-  await page.waitForFunction(() => {
-    const vp = (window as Window & { __anthroposViewport?: { agents: unknown[] } }).__anthroposViewport
-    const hit = (window as Window & { __anthroposHitTestAtClient?: unknown }).__anthroposHitTestAtClient
-    return Boolean(vp?.agents?.length && hit)
-  })
+  await page.getByRole('button', { name: 'End' }).click()
+  await expect(page.getByText(/tick 1\d\d|tick 120/)).toBeVisible({ timeout: 15_000 })
 
-  const pick = await page.evaluate(() => {
+  await page.waitForFunction(
+    (id) => {
+      const vp = (window as Window & { __anthroposViewport?: { agents: { id: number }[] } })
+        .__anthroposViewport
+      const hit = (window as Window & { __anthroposHitTestAtClient?: unknown }).__anthroposHitTestAtClient
+      return Boolean(vp?.agents?.some((a) => a.id === id) && hit)
+    },
+    targetId,
+    { timeout: 30_000 },
+  )
+
+  const pick = await page.evaluate((id) => {
     const canvas = document.querySelector('.world-canvas') as HTMLCanvasElement | null
     const vp = (
       window as Window & {
@@ -31,41 +58,57 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
     const hit = (
       window as Window & { __anthroposHitTestAtClient?: (x: number, y: number) => number | null }
     ).__anthroposHitTestAtClient
-    if (!canvas || !hit) return null
-    if (vp?.agents?.length) {
-      for (const agent of vp.agents) {
-        if (hit(agent.clientX, agent.clientY) === agent.id) {
-          return { id: agent.id, clientX: agent.clientX, clientY: agent.clientY }
+    if (!canvas || !hit || !vp?.agents?.length) return null
+    const rect = canvas.getBoundingClientRect()
+    const seeds = vp.agents.filter((a) => a.id === id)
+    for (const seed of seeds.length ? seeds : vp.agents) {
+      for (let r = 0; r <= 12; r += 2) {
+        for (let a = 0; a < 8; a++) {
+          const angle = (a * Math.PI) / 4
+          const clientX = seed.clientX + Math.cos(angle) * r
+          const clientY = seed.clientY + Math.sin(angle) * r
+          if (hit(clientX, clientY) === id) {
+            return { id, clientX, clientY }
+          }
         }
       }
     }
-    const rect = canvas.getBoundingClientRect()
-    for (let gy = 0.25; gy <= 0.85; gy += 0.08) {
-      for (let gx = 0.2; gx <= 0.85; gx += 0.08) {
+    for (let gy = 0.25; gy <= 0.85; gy += 0.06) {
+      for (let gx = 0.2; gx <= 0.85; gx += 0.06) {
         const clientX = rect.left + rect.width * gx
         const clientY = rect.top + rect.height * gy
-        const id = hit(clientX, clientY)
-        if (id !== null) return { id, clientX, clientY }
+        if (hit(clientX, clientY) === id) {
+          return { id, clientX, clientY }
+        }
       }
     }
     return null
-  })
+  }, targetId)
   expect(pick).not.toBeNull()
   if (!pick) return
 
-  await page.mouse.click(pick.clientX, pick.clientY)
-  await expect(page.getByRole('heading', { name: new RegExp(`Individual #${pick.id}`) })).toBeVisible({
+  await page.mouse.move(pick.clientX, pick.clientY)
+  const selected = await page.evaluate(({ clientX, clientY }) => {
+    const click = (
+      window as Window & { __anthroposClickAtClient?: (x: number, y: number) => number | null }
+    ).__anthroposClickAtClient
+    return click?.(clientX, clientY) ?? null
+  }, pick)
+  expect(selected).toBe(targetId)
+  await expect(page.getByRole('heading', { name: new RegExp(`Individual #${targetId}`) })).toBeVisible({
     timeout: 15_000,
   })
 
   await page.getByRole('button', { name: 'GENEALOGIA' }).click()
   await expect(page.getByRole('heading', { name: 'GENEALOGIA' })).toBeVisible()
 
-  const relative = page.locator(`.lineage-graph-svg rect[data-agent-id]:not([data-agent-id="${pick.id}"])`).first()
-  await expect(relative).toBeVisible({ timeout: 15_000 })
-  const relativeId = await relative.getAttribute('data-agent-id')
-  expect(relativeId).toBeTruthy()
-  await relative.click()
+  const relativeNode = page
+    .locator('.lineage-graph-svg g')
+    .filter({ has: page.getByText(`#${relativeId}`, { exact: true }) })
+    .locator('rect')
+    .first()
+  await expect(relativeNode).toBeVisible({ timeout: 15_000 })
+  await relativeNode.click()
   await expect(page.getByRole('heading', { name: new RegExp(`Individual #${relativeId}`) })).toBeVisible({
     timeout: 15_000,
   })

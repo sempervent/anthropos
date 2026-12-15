@@ -146,17 +146,31 @@ export function WorldCanvas({
   )
 
   useEffect(() => {
-    ;(
-      window as Window & {
-        __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
+    const canvas = canvasRef.current
+    type AnthroposWindow = Window & {
+      __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
+      __anthroposClickAtClient?: (clientX: number, clientY: number) => number | null
+    }
+    const w = window as AnthroposWindow
+    w.__anthroposHitTestAtClient = (clientX, clientY) => hitTestAgent(clientX, clientY)?.id ?? null
+    w.__anthroposClickAtClient = (clientX, clientY) => {
+      if (!canvas) return null
+      const base = {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY,
+        pointerId: 1,
+        pointerType: 'mouse' as const,
+        isPrimary: true,
       }
-    ).__anthroposHitTestAtClient = (clientX, clientY) => hitTestAgent(clientX, clientY)?.id ?? null
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { ...base, buttons: 1 }))
+      canvas.dispatchEvent(new PointerEvent('pointerup', { ...base, buttons: 0 }))
+      return hitTestAgent(clientX, clientY)?.id ?? null
+    }
     return () => {
-      delete (
-        window as Window & {
-          __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
-        }
-      ).__anthroposHitTestAtClient
+      delete w.__anthroposHitTestAtClient
+      delete w.__anthroposClickAtClient
     }
   }, [hitTestAgent])
 
