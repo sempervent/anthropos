@@ -37,7 +37,7 @@ test.describe('USABILITAS acceptance', () => {
     await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
       timeout: 120_000,
     })
-  const canvas = page.locator('.world-canvas')
+    const canvas = page.locator('.world-canvas')
     const heading = page.getByRole('heading', { name: /Individual #/ })
     for (const [x, y] of [
       [120, 120],
