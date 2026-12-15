@@ -19,19 +19,18 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
   })
 
   const pick = await page.evaluate(() => {
-    const vp = (
-      window as Window & {
-        __anthroposViewport?: { agents: { id: number; clientX: number; clientY: number }[] }
-        __anthroposHitTestAtClient?: (x: number, y: number) => number | null
-      }
-    ).__anthroposViewport
+    const canvas = document.querySelector('.world-canvas') as HTMLCanvasElement | null
     const hit = (
       window as Window & { __anthroposHitTestAtClient?: (x: number, y: number) => number | null }
     ).__anthroposHitTestAtClient
-    if (!vp?.agents?.length || !hit) return null
-    for (const agent of vp.agents) {
-      if (hit(agent.clientX, agent.clientY) === agent.id) {
-        return agent
+    if (!canvas || !hit) return null
+    const rect = canvas.getBoundingClientRect()
+    for (let gy = 0.25; gy <= 0.85; gy += 0.08) {
+      for (let gx = 0.2; gx <= 0.85; gx += 0.08) {
+        const clientX = rect.left + rect.width * gx
+        const clientY = rect.top + rect.height * gy
+        const id = hit(clientX, clientY)
+        if (id !== null) return { id, clientX, clientY }
       }
     }
     return null
