@@ -12,21 +12,33 @@ test('canvas selection and genealogia relative navigation', async ({ page }) => 
   await expect(page.getByText(/Experiment completed|Population became extinct/)).toBeVisible({
     timeout: 120_000,
   })
+  await page.waitForFunction(() => {
+    const vp = (window as Window & { __anthroposViewport?: { agents: unknown[] } }).__anthroposViewport
+    return Boolean(vp?.agents?.length)
+  })
 
-  const target = await page.evaluate(() => {
+  const canvas = page.locator('.world-canvas')
+  const pick = await page.evaluate(() => {
+    const c = document.querySelector('.world-canvas') as HTMLCanvasElement | null
     const vp = (
       window as Window & {
         __anthroposViewport?: { agents: { id: number; clientX: number; clientY: number }[] }
       }
     ).__anthroposViewport
-    if (!vp?.agents?.length) return null
-    return vp.agents[0]
+    if (!c || !vp?.agents?.length) return null
+    const rect = c.getBoundingClientRect()
+    const agent = vp.agents[0]
+    return {
+      id: agent.id,
+      x: agent.clientX - rect.left,
+      y: agent.clientY - rect.top,
+    }
   })
-  expect(target).not.toBeNull()
-  if (!target) return
+  expect(pick).not.toBeNull()
+  if (!pick) return
 
-  await page.mouse.click(target.clientX, target.clientY)
-  await expect(page.getByRole('heading', { name: new RegExp(`Individual #${target.id}`) })).toBeVisible({
+  await canvas.click({ position: { x: pick.x, y: pick.y }, force: true })
+  await expect(page.getByRole('heading', { name: new RegExp(`Individual #${pick.id}`) })).toBeVisible({
     timeout: 10_000,
   })
 
