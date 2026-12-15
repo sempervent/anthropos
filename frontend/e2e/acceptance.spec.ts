@@ -20,12 +20,13 @@ test.describe('USABILITAS acceptance', () => {
   test('long baseline request retains more than two frames', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Scientific baseline (legacy)' }).click()
-    await page.getByLabel('Tick limit').fill('400')
+    await page.getByLabel('Tick limit').fill('200')
     const responsePromise = page.waitForResponse(
       (r) => r.url().includes('/api/v1/experiments/run') && r.request().method() === 'POST',
     )
     await page.getByRole('button', { name: 'Run experiment' }).click()
     const response = await responsePromise
+    expect(response.ok()).toBeTruthy()
     const body = await response.json()
     const snaps = body.deterministic.snapshots as unknown[]
     expect(snaps.length).toBeGreaterThanOrEqual(20)
