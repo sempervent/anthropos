@@ -163,6 +163,33 @@ button.secondary {
   padding: 0.85rem 1rem;
 }
 
+.controls {
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
+  align-self: start;
+}
+
+.export-detail-help {
+  font-size: 0.72rem;
+  color: #7a848c;
+  margin: 0 0 0.5rem;
+  line-height: 1.35;
+}
+
+.drive-meter {
+  height: 8px;
+  background: #243028;
+  border-radius: 4px;
+  margin-top: 0.25rem;
+  overflow: hidden;
+}
+
+.drive-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #5a8f6e, #c9a067);
+}
+
 .controls label {
   display: flex;
   flex-direction: column;

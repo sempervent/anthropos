@@ -41,6 +41,7 @@ export type AgentSnap = {
     expires_tick: number
   }
   offspring_count?: number
+  developmental_stage?: string
   last_decision_utilities?: { action: string; utility: number }[]
   last_decision_components?: Record<string, unknown>[]
   reproductive_eligibility?: Record<string, boolean | string>

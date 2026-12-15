@@ -26,6 +26,10 @@ _DYNAMIC_AGENT_KEYS = (
     "death_cause",
     "current_action",
     "learned_proficiency_fraction",
+    "reproductive_drive",
+    "intention",
+    "reproductive_eligibility",
+    "developmental_stage",
     "offspring_count",
 )
 
@@ -46,6 +50,10 @@ _SLIM_AGENT_KEYS = (
     "current_action",
     "is_founder",
     "learned_proficiency_fraction",
+    "reproductive_drive",
+    "intention",
+    "reproductive_eligibility",
+    "developmental_stage",
     "offspring_count",
 )
 
@@ -59,8 +67,32 @@ def target_replay_frame_count(completed_ticks: int) -> int:
     if completed_ticks <= 120:
         return 60
     if completed_ticks <= 600:
-        return max(60, min(120, completed_ticks // 5))
-    return max(60, min(120, completed_ticks // 10))
+        return max(60, min(250, completed_ticks // 2 + 1))
+    if completed_ticks <= 2000:
+        return max(100, min(400, completed_ticks // 5 + 1))
+    return max(100, min(500, completed_ticks // 10 + 1))
+
+
+def _compress_standard_dynamic(row: dict[str, Any]) -> dict[str, Any]:
+    """Shrink high-cardinality standard replay rows while preserving observability."""
+    out: dict[str, Any] = {}
+    for key in _DYNAMIC_AGENT_KEYS:
+        if key in row and key not in ("intention", "reproductive_eligibility"):
+            out[key] = row[key]
+    intention = row.get("intention")
+    if isinstance(intention, dict):
+        out["intention_kind"] = intention.get("kind")
+        target = intention.get("target_agent_id")
+        if target is not None:
+            out["intention_target"] = target
+    elig = row.get("reproductive_eligibility")
+    if isinstance(elig, dict):
+        if elig.get("stage") and "developmental_stage" not in out:
+            out["developmental_stage"] = elig["stage"]
+        failing = [name for name, val in elig.items() if name != "stage" and val is False]
+        if failing:
+            out["repro_ineligible"] = failing
+    return out
 
 
 def _agent_row(agent: dict[str, Any], *, detailed: bool) -> dict[str, Any]:
@@ -91,7 +123,7 @@ def slim_snapshot(
 ) -> dict[str, Any]:
     if use_catalog and not detailed_agents:
         agents = [
-            {k: a[k] for k in _DYNAMIC_AGENT_KEYS if k in a}
+            _compress_standard_dynamic(a)
             for a in snap.get("agents", [])
             if a.get("alive")
         ]
@@ -208,11 +240,16 @@ def prepare_replay_snapshots(
         )
 
     gaps = [chosen_ticks[i + 1] - chosen_ticks[i] for i in range(len(chosen_ticks) - 1)]
+    ideal = target_replay_frame_count(final_tick)
+    delivered = len(shaped)
     meta: dict[str, Any] = {
-        "engine_snapshot_count": len(raw_snapshots),
-        "delivered_frame_count": len(shaped),
+        "engine_snapshot_count": len(all_ticks),
+        "delivered_frame_count": delivered,
         "completed_ticks": final_tick,
-        "target_frame_count": target_replay_frame_count(final_tick),
+        "target_frame_count": ideal,
+        "resolution_target_met": delivered >= min(ideal, len(all_ticks)),
+        "first_observation_tick": chosen_ticks[0] if chosen_ticks else None,
+        "last_observation_tick": chosen_ticks[-1] if chosen_ticks else None,
         "chosen_ticks": chosen_ticks,
         "tick_gap_min": min(gaps) if gaps else None,
         "tick_gap_median": sorted(gaps)[len(gaps) // 2] if gaps else None,

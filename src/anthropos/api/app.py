@@ -32,10 +32,11 @@ from anthropos.experiments.export import enforce_http_experiment_envelope
 from anthropos.experiments.runner import source_revision
 from anthropos.experiments.scenarios import get_scenario, list_scenarios, resolve_config
 from anthropos.models.config import APIConstraints, ExperimentRunRequest, SimulationConfig
+from anthropos.runtime_settings import configured_max_response_bytes
 
 _log = logging.getLogger("anthropos.api")
 
-_limits = APIConstraints()
+_limits = APIConstraints(max_response_bytes=configured_max_response_bytes())
 _admission = AdmissionController(_limits.max_concurrent_runs, _limits.max_queued_runs)
 _IS_PRODUCTION = os.environ.get("ANTHROPOS_ENV", "").lower() == "production"
 

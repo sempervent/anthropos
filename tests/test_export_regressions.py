@@ -51,11 +51,13 @@ def test_default_demo_through_worker_path_fits_budget() -> None:
     }
     out = enforce_http_experiment_envelope(
         envelope,
-        2_000_000,
+        10_000_000,
         snapshot_interval=cfg.run.snapshot_interval,
     )
     size = len(json.dumps(out, separators=(",", ":")).encode("utf-8"))
-    assert size <= 2_000_000
+    assert size <= 10_000_000
     frames = out["deterministic"]["snapshots"]
     assert len(frames) >= 60
     assert frames[0]["tick"] <= frames[-1]["tick"]
+    living = frames[10]["agents"]
+    assert any(a.get("reproductive_drive") is not None for a in living)

@@ -6,6 +6,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
+from anthropos.runtime_settings import DEFAULT_MAX_RESPONSE_BYTES
+
 
 class ModelRuleset(StrEnum):
     PHASE1_LEGACY = "phase1_legacy"
@@ -80,7 +82,9 @@ class ExportConfig(BaseModel):
     include_snapshots: bool = True
     max_snapshots: int = Field(default=200, ge=0, le=2000)
     separate_static_world: bool = True
-    max_response_bytes: int = Field(default=2_000_000, ge=50_000, le=50_000_000)
+    max_response_bytes: int = Field(
+        default=DEFAULT_MAX_RESPONSE_BYTES, ge=50_000, le=50_000_000
+    )
 
 
 class CommunityConfig(BaseModel):

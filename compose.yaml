@@ -29,6 +29,8 @@ services:
     environment:
       ANTHROPOS_ENV: production
       ANTHROPOS_SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
+      # Server-controlled maximum HTTP experiment response size (bytes).
+      ANTHROPOS_MAX_RESPONSE_BYTES: ${ANTHROPOS_MAX_RESPONSE_BYTES:-10000000}
     ports:
       - "${ANTHROPOS_BIND:-127.0.0.1}:${ANTHROPOS_HOST_PORT:-8080}:8000"
     healthcheck:

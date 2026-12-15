@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from anthropos.models.vita import VitaDemographyConfig
 from anthropos.simulation.intentions import AgentIntention
 from anthropos.simulation.knowledge import KnowledgeEntry
 from anthropos.simulation.learning import Skills
@@ -130,7 +131,13 @@ class Agent:
     def note_activity(self, action: str) -> None:
         self.activity_counts[action] = self.activity_counts.get(action, 0) + 1
 
-    def snapshot_dict(self, tick: int, detailed: bool = True) -> dict[str, Any]:
+    def snapshot_dict(
+        self,
+        tick: int,
+        detailed: bool = True,
+        *,
+        demography: VitaDemographyConfig | None = None,
+    ) -> dict[str, Any]:
         base = {
             "id": self.id,
             "parent_ids": list(self.parent_ids),
@@ -153,6 +160,12 @@ class Agent:
             "intention": self.intention.as_dict(),
             "offspring_count": self.offspring_count,
         }
+        if demography is not None:
+            from anthropos.simulation.vita_demography import developmental_stage
+
+            base["developmental_stage"] = developmental_stage(self, tick, demography).value
+        if self.reproductive_eligibility:
+            base["reproductive_eligibility"] = self.reproductive_eligibility
         if detailed:
             base["skills"] = self.skills.as_dict()
             base["relationships"] = [
@@ -188,6 +201,4 @@ class Agent:
                 base["last_decision_utilities"] = self.last_decision_utilities
             if self.last_decision_components:
                 base["last_decision_components"] = self.last_decision_components
-            if self.reproductive_eligibility:
-                base["reproductive_eligibility"] = self.reproductive_eligibility
         return base

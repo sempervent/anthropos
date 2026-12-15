@@ -44,6 +44,12 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Representative campaign: `uv run python scripts/vita_campaign.py`.
 - See `docs/vita.md` for drive equations, legacy compatibility, and campaign methodology.
 
+## Observatory export (PERSPICUITAS)
+
+- Default HTTP response budget: **10_000_000** bytes (`ANTHROPOS_MAX_RESPONSE_BYTES`, mirrored in `APIConstraints` and `ExportConfig`).
+- **Standard** replay includes per-frame reproductive drive, intention, eligibility, developmental stage, and compact skills; **full** adds relationships, knowledge, and optional decision traces (`run.decision_trace_agents`, max 8).
+- Preset buttons must not reset a deliberate export-detail selection.
+
 ## Phase II-C (STABILITAS)
 
 - Progress log: `docs/development/stabilitas-progress.md`

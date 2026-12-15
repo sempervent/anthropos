@@ -9,6 +9,7 @@ from anthropos.experiments.natural_history import build_natural_history
 from anthropos.experiments.replay_delivery import (
     prepare_replay_snapshots,
     refresh_replay_metadata,
+    select_replay_ticks,
     target_replay_frame_count,
 )
 from anthropos.models.societas import ExportDetailLevel
@@ -87,6 +88,7 @@ def build_deterministic_payload(
             replay_meta["capped_by_max_snapshots"] = exp.max_snapshots
         payload["snapshots"] = snapshots
         payload["replay"] = replay_meta
+        _trim_metrics_for_delivery(metrics, [int(s["tick"]) for s in snapshots])
     else:
         payload["snapshots"] = []
 
@@ -96,14 +98,23 @@ def build_deterministic_payload(
 
     if export_events and exp.include_events:
         evs = [e.model_dump(mode="json") for e in sim.events.all()]
+        if (
+            exp.detail_level == ExportDetailLevel.STANDARD
+            and sim.tick >= 1000
+            and len(evs) > 2500
+        ):
+            evs = evs[-2500:]
         payload["events"] = evs
         snap_ticks = [int(s["tick"]) for s in payload.get("snapshots", [])]
-        payload["natural_history"] = build_natural_history(
-            evs,
-            snapshot_interval=sim.config.run.snapshot_interval,
-            snapshot_ticks=snap_ticks,
-            metrics=metrics,
-        )
+        if exp.detail_level == ExportDetailLevel.STANDARD and sim.tick >= 1000:
+            payload["natural_history"] = []
+        else:
+            payload["natural_history"] = build_natural_history(
+                evs,
+                snapshot_interval=sim.config.run.snapshot_interval,
+                snapshot_ticks=snap_ticks,
+                metrics=metrics,
+            )
     else:
         payload["events"] = []
 
@@ -135,6 +146,24 @@ def strip_resource_grids(snaps: list[dict[str, Any]]) -> bool:
         had_fuel = snap.pop("fuel", None) is not None
         stripped = stripped or had_food or had_fuel
     return stripped
+
+
+def _trim_metrics_for_delivery(metrics: dict[str, Any], snap_ticks: list[int]) -> bool:
+    points = metrics.get("points")
+    if not isinstance(points, list) or not snap_ticks:
+        return False
+    allowed = {int(t) for t in snap_ticks}
+    if len(points) <= len(snap_ticks) * 2:
+        return False
+    metrics["points"] = [p for p in points if int(p.get("tick", -1)) in allowed]
+    return True
+
+
+def _replay_quality_floor(completed_ticks: int, snap_count: int) -> int:
+    ideal = target_replay_frame_count(completed_ticks)
+    if completed_ticks >= 1500:
+        return max(2, min(snap_count, ideal, 100))
+    return max(2, min(snap_count, ideal))
 
 
 def _rebuild_natural_history(trimmed: dict[str, Any], snapshot_interval: int) -> None:
@@ -172,25 +201,55 @@ def enforce_size_limit(
         current["decision_traces"] = []
         note("removed_decision_traces")
 
-    for _ in range(20):
+    shrink_target = 0
+
+    def _thin_snapshots(snaps: list[dict[str, Any]], target: int) -> list[dict[str, Any]]:
+        if target <= 0 or len(snaps) <= target:
+            return snaps
+        ticks = [int(s["tick"]) for s in snaps]
+        final = ticks[-1]
+        chosen = select_replay_ticks(ticks, final, target)
+        by_tick = {int(s["tick"]): s for s in snaps}
+        return [by_tick[t] for t in chosen if t in by_tick]
+
+    for _ in range(32):
         if _payload_bytes(current) <= max_bytes:
             current["export_size"] = meta
+            refresh_replay_metadata(current)
             return current
         snaps = current.get("snapshots", [])
+        snap_ticks = [int(s["tick"]) for s in snaps]
         completed = int(current.get("final_tick") or 0)
-        floor = max(2, min(len(snaps), target_replay_frame_count(completed)))
-        if len(snaps) > floor:
-            step = max(2, len(snaps) // floor)
-            thinned = snaps[::step]
-            if thinned[0] != snaps[0]:
-                thinned = [snaps[0], *thinned]
-            if thinned[-1] != snaps[-1]:
-                thinned = [*thinned, snaps[-1]]
-            current["snapshots"] = thinned[: max(floor, len(thinned))]
-            note("downsampled_snapshots")
-            _rebuild_natural_history(current, snapshot_interval)
+        quality_floor = _replay_quality_floor(completed, len(snaps))
+        if shrink_target == 0:
+            shrink_target = quality_floor
+        metrics = current.get("metrics")
+        if isinstance(metrics, dict) and _trim_metrics_for_delivery(metrics, snap_ticks):
+            note("trimmed_metrics_points")
+            continue
+        if current.get("natural_history"):
+            current.pop("natural_history", None)
+            note("dropped_natural_history")
             continue
         evs = current.get("events", [])
+        if len(evs) > 2000:
+            current["events"] = evs[-2000:]
+            note("trimmed_events_tail")
+            continue
+        if len(snaps) > shrink_target:
+            current["snapshots"] = _thin_snapshots(snaps, shrink_target)
+            note("downsampled_snapshots")
+            refresh_replay_metadata(current)
+            _rebuild_natural_history(current, snapshot_interval)
+            continue
+        if shrink_target > quality_floor and len(snaps) == shrink_target:
+            shrink_target = max(quality_floor, (shrink_target * 3) // 4)
+            if shrink_target < len(snaps):
+                current["snapshots"] = _thin_snapshots(snaps, shrink_target)
+                note("downsampled_snapshots_aggressive")
+                refresh_replay_metadata(current)
+                _rebuild_natural_history(current, snapshot_interval)
+                continue
         if len(evs) > 500:
             current["events"] = evs[-500:]
             note("trimmed_events_tail")

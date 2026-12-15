@@ -23,8 +23,8 @@ def test_enforce_size_iterates_until_under_limit() -> None:
     import json
 
     assert len(json.dumps(trimmed).encode()) <= 80_000
-    assert "natural_history" in trimmed
-    if trimmed.get("snapshots"):
+    assert trimmed.get("events")
+    if trimmed.get("natural_history") and trimmed.get("snapshots"):
         ticks = [s["tick"] for s in trimmed["snapshots"]]
         for row in trimmed["natural_history"]:
             if row.get("observation_tick") is not None:

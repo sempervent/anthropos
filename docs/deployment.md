@@ -26,6 +26,12 @@ docker compose down
 
 Default bind: `127.0.0.1:8080`. Override with `ANTHROPOS_BIND` and `ANTHROPOS_HOST_PORT`.
 
+### Response budget
+
+The server enforces a maximum serialized experiment response size. Compose sets:
+
+`ANTHROPOS_MAX_RESPONSE_BYTES` (default `10000000`). Clients may request a smaller `run.export.max_response_bytes` but cannot exceed this ceiling. `GET /api/v1/limits` reports the active `max_response_bytes`.
+
 ## Resource limits
 
 Compose defaults include `mem_limit: 2g`, `cpus: 2.0`, `pids_limit: 128`, read-only root filesystem, dropped capabilities, and a bounded `/tmp` tmpfs.

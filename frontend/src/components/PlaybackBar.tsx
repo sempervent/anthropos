@@ -56,6 +56,18 @@ export function PlaybackBar() {
     meta && (meta as { downsampled?: boolean }).downsampled
       ? 'Replay frames were downsampled for delivery.'
       : null
+  const frameMeta = meta as {
+    delivered_frame_count?: number
+    first_observation_tick?: number
+    last_observation_tick?: number
+    tick_gap_min?: number
+    tick_gap_median?: number
+    tick_gap_max?: number
+    resolution_target_met?: boolean
+    target_frame_count?: number
+  } | null
+  const exportSize = (result?.deterministic as { export_size?: { max_bytes?: number } } | undefined)
+    ?.export_size
 
   return (
     <div className="playback" role="group" aria-label="Playback">
@@ -103,6 +115,19 @@ export function PlaybackBar() {
         {nextGap !== null ? ` · +${nextGap}` : ''}
       </span>
       {downsampling && <span className="tick-label replay-note">{downsampling}</span>}
+      {frameMeta && snapshots.length > 0 && (
+        <span className="tick-label replay-note">
+          Observations {frameMeta.delivered_frame_count ?? snapshots.length} · ticks{' '}
+          {frameMeta.first_observation_tick ?? ticks[0]}–{frameMeta.last_observation_tick ?? ticks[max]}
+          {frameMeta.tick_gap_median != null
+            ? ` · gaps min/med/max ${frameMeta.tick_gap_min}/${frameMeta.tick_gap_median}/${frameMeta.tick_gap_max}`
+            : ''}
+          {frameMeta.resolution_target_met === false
+            ? ' · requested replay resolution not fully met'
+            : ''}
+          {exportSize?.max_bytes ? ` · budget ${exportSize.max_bytes} B` : ''}
+        </span>
+      )}
     </div>
   )
 }
