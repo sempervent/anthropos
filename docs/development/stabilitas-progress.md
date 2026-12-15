@@ -3,6 +3,8 @@
 **Iteration 3 (OBSERVATIO):** Stage D — scientific observatory  
 **Branch:** `stabilitas-iteration-3`  
 **Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
+**Working revision:** `5ad364ee05eb1a859acd3252f792f5d5eed279f9`  
+**PR:** https://github.com/sempervent/anthropos/pull/2  
 **Post-merge CI:** https://github.com/sempervent/anthropos/actions/runs/49445472811 (**success**)
 
 ## Checkpoint D1 — Playback & configuration
