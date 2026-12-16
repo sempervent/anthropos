@@ -80,6 +80,28 @@ export type SimulationEvent = {
   data: Record<string, unknown>
 }
 
+export type LifeHistoryPayload = {
+  schema_version: string
+  registry_complete: boolean
+  final_tick: number
+  individual_count: number
+  individuals: Record<
+    string,
+    {
+      id: number
+      parent_ids: (number | null)[]
+      generation: number
+      birth_tick: number
+      death_tick: number | null
+      death_cause: string | null
+      is_founder: boolean
+      offspring_count: number
+    }
+  >
+  milestones: Record<string, { tick: number; type: string; cause?: string }[]>
+  ancestry_warnings: string[]
+}
+
 export type ExperimentResult = {
   deterministic: {
     seed: number
@@ -93,5 +115,7 @@ export type ExperimentResult = {
     snapshots: Snapshot[]
     events: SimulationEvent[]
     final_state: Snapshot
+    life_history?: LifeHistoryPayload
+    agent_catalog?: Record<string, Record<string, unknown>>
   }
 }

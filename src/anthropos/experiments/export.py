@@ -5,6 +5,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from anthropos.experiments.life_history import (
+    build_life_history_registry,
+    disposition_map_from_sim,
+    merge_catalog_identities,
+)
 from anthropos.experiments.natural_history import build_natural_history
 from anthropos.experiments.replay_delivery import (
     prepare_replay_snapshots,
@@ -73,6 +78,9 @@ def build_deterministic_payload(
     if exp.separate_static_world:
         payload["world_static"] = sim.world_static()
 
+    life_history = build_life_history_registry(sim)
+    payload["life_history"] = life_history
+
     if exp.include_snapshots:
         snapshots, agent_catalog, replay_meta = prepare_replay_snapshots(
             raw_snapshots,
@@ -80,8 +88,11 @@ def build_deterministic_payload(
             final_tick=sim.tick,
             detailed_agents=detailed,
         )
-        if agent_catalog:
-            payload["agent_catalog"] = agent_catalog
+        payload["agent_catalog"] = merge_catalog_identities(
+            agent_catalog or {},
+            life_history,
+            disposition_map_from_sim(sim),
+        )
         if exp.max_snapshots and len(snapshots) > exp.max_snapshots:
             step = max(1, len(snapshots) // exp.max_snapshots)
             snapshots = snapshots[::step][: exp.max_snapshots]

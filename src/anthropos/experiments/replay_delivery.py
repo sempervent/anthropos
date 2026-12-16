@@ -122,10 +122,12 @@ def slim_snapshot(
     use_catalog: bool,
 ) -> dict[str, Any]:
     if use_catalog and not detailed_agents:
+        tick = int(snap["tick"])
         agents = [
             _compress_standard_dynamic(a)
             for a in snap.get("agents", [])
             if a.get("alive")
+            or (a.get("death_tick") is not None and int(a["death_tick"]) == tick)
         ]
     else:
         agents = [

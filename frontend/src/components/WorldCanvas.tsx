@@ -9,6 +9,7 @@ import {
   worldToCanvas,
   zoomAtCanvasPoint,
   clientToCanvas,
+  getCanvasMetrics,
 } from '../observatory/canvasTransform'
 
 const TERRAIN_COLORS: Record<string, string> = {
@@ -92,6 +93,28 @@ export function WorldCanvas({
     }))
   }, [followSelection, snapshot?.tick, selectedId])
 
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || !snapshot) return
+    const rect = canvas.getBoundingClientRect()
+    const { scaleX, scaleY } = getCanvasMetrics(canvas)
+    const agents = snapshot.agents
+      .filter((a) => a.alive)
+      .map((a) => {
+        const c = worldToCanvas(a.x + 0.5, a.y + 0.5, view)
+        return {
+          id: a.id,
+          clientX: rect.left + c.x / scaleX,
+          clientY: rect.top + c.y / scaleY,
+        }
+      })
+    ;(
+      window as Window & {
+        __anthroposViewport?: { tick: number; agents: typeof agents; version: number }
+      }
+    ).__anthroposViewport = { tick: snapshot.tick, agents, version: 1 }
+  }, [snapshot, view])
+
   const hitTestAgent = useCallback(
     (clientX: number, clientY: number): AgentSnap | null => {
       const canvas = canvasRef.current
@@ -121,6 +144,35 @@ export function WorldCanvas({
     },
     [snapshot, view],
   )
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    type AnthroposWindow = Window & {
+      __anthroposHitTestAtClient?: (clientX: number, clientY: number) => number | null
+      __anthroposClickAtClient?: (clientX: number, clientY: number) => number | null
+    }
+    const w = window as AnthroposWindow
+    w.__anthroposHitTestAtClient = (clientX, clientY) => hitTestAgent(clientX, clientY)?.id ?? null
+    w.__anthroposClickAtClient = (clientX, clientY) => {
+      if (!canvas) return null
+      const base = {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY,
+        pointerId: 1,
+        pointerType: 'mouse' as const,
+        isPrimary: true,
+      }
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { ...base, buttons: 1 }))
+      canvas.dispatchEvent(new PointerEvent('pointerup', { ...base, buttons: 0 }))
+      return hitTestAgent(clientX, clientY)?.id ?? null
+    }
+    return () => {
+      delete w.__anthroposHitTestAtClient
+      delete w.__anthroposClickAtClient
+    }
+  }, [hitTestAgent])
 
   useEffect(() => {
     const canvas = canvasRef.current

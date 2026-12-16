@@ -77,4 +77,39 @@ describe('resolveAgentAtTick', () => {
       expect(dead.observationTick).toBe(10)
     }
   })
+
+  it('uses life-history registry when individual missing from compact replay', () => {
+    const gap: ExperimentResult = {
+      deterministic: {
+        ...exp.deterministic,
+        snapshots: exp.deterministic.snapshots.map((s) => ({
+          ...s,
+          agents: s.agents.filter((a) => a.id !== 99),
+        })),
+        life_history: {
+          schema_version: '1.0',
+          registry_complete: true,
+          final_tick: 10,
+          individual_count: 1,
+          individuals: {
+            '99': {
+              id: 99,
+              parent_ids: [1, null],
+              generation: 2,
+              birth_tick: 4,
+              death_tick: 7,
+              death_cause: 'starvation',
+              is_founder: false,
+              offspring_count: 0,
+            },
+          },
+          milestones: {},
+          ancestry_warnings: [],
+        },
+      },
+    }
+    const idx = buildAgentIndex(gap)
+    const p = resolveAgentAtTick(gap, 99, 10, idx)
+    expect(p.kind).toBe('identity_only')
+  })
 })

@@ -44,6 +44,11 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Representative campaign: `uv run python scripts/vita_campaign.py`.
 - See `docs/vita.md` for drive equations, legacy compatibility, and campaign methodology.
 
+## Lineage (GENEALOGIA)
+
+- `deterministic.life_history` registry (schema `1.0`) is authoritative for identity, birth/death, and genealogy when replay frames omit deceased agents.
+- Genealogia uses historical vs full-history modes; never surface future dynamic observations in historical mode.
+
 ## Observatory export (PERSPICUITAS)
 
 - Default HTTP response budget: **10_000_000** bytes (`ANTHROPOS_MAX_RESPONSE_BYTES`, mirrored in `APIConstraints` and `ExportConfig`).

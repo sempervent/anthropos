@@ -61,11 +61,21 @@ export function Inspector({ presence, events, playbackTick }: Props) {
     )
   }
 
-  if (presence.kind === 'not_born' || presence.kind === 'telemetry_gap') {
+  if (
+    presence.kind === 'not_born' ||
+    presence.kind === 'telemetry_gap' ||
+    presence.kind === 'identity_only'
+  ) {
     return (
       <section className="panel inspector">
         <h2>Individual inspector</h2>
         <p className="warn">{presenceLabel(presence)}</p>
+        {presence.kind === 'identity_only' && (
+          <p className="muted">
+            Registry: birth tick {presence.birthTick}
+            {presence.deathTick !== null ? `, death tick ${presence.deathTick}` : ''}.
+          </p>
+        )}
       </section>
     )
   }
