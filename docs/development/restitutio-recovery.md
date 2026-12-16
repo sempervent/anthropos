@@ -26,7 +26,13 @@ curl -fsS http://127.0.0.1:8080/health
 
 Verify: `./scripts/restitutio-matrix.sh` with `ANTHROPOS_E2E_BASE_URL` pointing at the production bind address.
 
-## GENEALOGIA (PR #4, branch `genealogia`)
+## CELERITAS (branch `celeritas`)
+
+- Indexed spatial neighborhoods, union-find spatial clusters, living-agent index, incremental event metrics consumption.
+- Summary export skips in-run replay snapshots; `anthropos batch --workers N` for parallel independent seeds.
+- Benchmarks: `scripts/benchmark_simulation.py`, `experiments/celeritas-benchmark/`.
+
+## GENEALOGIA (PR #4, merged)
 
 - **Life-history registry** in exports; compact replay includes death-tick frames for deceased agents.
 - **Observatory** historical vs full-history modes, bounded lineage graph, founder overlap semantics documented.
