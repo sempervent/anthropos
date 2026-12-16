@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from anthropos.simulation.agents import Agent, DeathCause
 from anthropos.simulation.events import EventType, SimulationEvent
 from anthropos.simulation.world import World
+
+if TYPE_CHECKING:
+    from anthropos.simulation.events import EventLog
 
 
 def gini_coefficient(values: list[int]) -> float | None:
@@ -24,8 +27,8 @@ def gini_coefficient(values: list[int]) -> float | None:
     return float((2 * np.sum(index * arr) - (n + 1) * np.sum(arr)) / (n * np.sum(arr)))
 
 
-def spatial_clusters(agents: list[Agent], distance: int = 3) -> list[list[int]]:
-    """Connected components among living agents within Manhattan distance."""
+def spatial_clusters_reference(agents: list[Agent], distance: int = 3) -> list[list[int]]:
+    """Original quadratic neighbor scan (correctness reference)."""
     living = [a for a in agents if a.alive]
     if not living:
         return []
@@ -62,6 +65,48 @@ def spatial_clusters(agents: list[Agent], distance: int = 3) -> list[list[int]]:
     return clusters
 
 
+def spatial_clusters(agents: list[Agent], distance: int = 3) -> list[list[int]]:
+    """Connected components among living agents within Manhattan distance."""
+    living = [a for a in agents if a.alive]
+    if not living:
+        return []
+    from anthropos.simulation.spatial import manhattan_offsets
+
+    positions = {a.id: (a.x, a.y) for a in living}
+    ids = sorted(positions.keys())
+    cell_to_ids: dict[tuple[int, int], list[int]] = {}
+    for aid in ids:
+        cell_to_ids.setdefault(positions[aid], []).append(aid)
+
+    parent = {aid: aid for aid in ids}
+
+    def find(aid: int) -> int:
+        while parent[aid] != aid:
+            parent[aid] = parent[parent[aid]]
+            aid = parent[aid]
+        return aid
+
+    def unite(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    offsets = manhattan_offsets(distance)
+    for aid in ids:
+        ax, ay = positions[aid]
+        for dx, dy in offsets:
+            if dx == 0 and dy == 0:
+                continue
+            for nb in cell_to_ids.get((ax + dx, ay + dy), ()):
+                if nb != aid:
+                    unite(aid, nb)
+
+    groups: dict[int, list[int]] = {}
+    for aid in ids:
+        groups.setdefault(find(aid), []).append(aid)
+    return [sorted(g) for g in sorted(groups.values(), key=lambda g: g[0])]
+
+
 class MetricsCollector:
     def __init__(self, metrics_interval: int) -> None:
         self.metrics_interval = metrics_interval
@@ -88,6 +133,9 @@ class MetricsCollector:
                 self.exchange_success += 1
             elif e.type == EventType.SHARE:
                 self.share_events += 1
+
+    def note_new_events(self, log: EventLog) -> None:
+        self.note_events(log.since_seq(self._last_event_seq))
 
     def sample(self, tick: int, world: World, agents: dict[int, Agent]) -> dict[str, Any] | None:
         if tick % self.metrics_interval != 0 and tick != 0:

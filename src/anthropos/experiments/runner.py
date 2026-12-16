@@ -7,6 +7,7 @@ import os
 import platform
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -132,20 +133,56 @@ def batch_summary(results: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _run_batch_seed(
+    scenario: str | None,
+    seed: int,
+    ticks: int | None,
+    output_root: str,
+) -> tuple[int, dict[str, Any]]:
+    cfg = resolve_config(scenario, seed, ticks, None)
+    payload = run_experiment(cfg)
+    out = Path(output_root) / f"seed-{seed}"
+    write_experiment(out, payload)
+    return seed, payload
+
+
 def run_batch(
     scenario: str | None,
     seeds: list[int],
     ticks: int | None,
     output_root: Path,
     base_config: SimulationConfig | None = None,
+    *,
+    workers: int = 1,
 ) -> dict[str, Any]:
-    results: list[dict[str, Any]] = []
-    for seed in seeds:
-        cfg = resolve_config(scenario, seed, ticks, base_config)
-        payload = run_experiment(cfg)
-        out = output_root / f"seed-{seed}"
-        write_experiment(out, payload)
-        results.append(payload)
+    if base_config is not None:
+        workers = 1
+    workers = max(1, workers)
+    results_by_seed: dict[int, dict[str, Any]] = {}
+    output_root.mkdir(parents=True, exist_ok=True)
+    if workers == 1:
+        for seed in seeds:
+            cfg = resolve_config(scenario, seed, ticks, base_config)
+            payload = run_experiment(cfg)
+            write_experiment(output_root / f"seed-{seed}", payload)
+            results_by_seed[seed] = payload
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = {
+                pool.submit(
+                    _run_batch_seed,
+                    scenario,
+                    seed,
+                    ticks,
+                    str(output_root),
+                ): seed
+                for seed in seeds
+            }
+            for fut in as_completed(futures):
+                seed, payload = fut.result()
+                results_by_seed[seed] = payload
+    results = [results_by_seed[s] for s in seeds if s in results_by_seed]
     summary = batch_summary(results)
+    summary["workers"] = workers
     (output_root / "batch_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
