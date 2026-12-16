@@ -1,0 +1,38 @@
+         358054395 function calls (358054299 primitive calls) in 91.490 seconds
+
+   Ordered by: cumulative time
+   List reduced from 612 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   93.175   93.175 /Users/joshuagrant/dev/anthropos/src/anthropos/experiments/runner.py:45(run_experiment)
+        1    0.000    0.000   92.888   92.888 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/engine.py:738(run)
+      800    0.011    0.000   92.888    0.116 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/engine.py:715(step)
+      800    0.687    0.001   87.996    0.110 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/engine.py:571(_activate_agents)
+   117437   10.855    0.000   73.904    0.001 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/behavior.py:123(evaluate)
+  3129319    5.377    0.000   19.921    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:127(share_utility_components)
+   117437    6.537    0.000   14.796    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/behavior.py:80(_local_observations)
+  2344085    3.292    0.000   13.639    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:83(expected_move_utility)
+  2461522    2.269    0.000    8.287    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:60(expected_gather_food_utility)
+   117437    0.622    0.000    6.740    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/engine.py:525(_update_partner_intention)
+  3590953    2.273    0.000    6.381    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/decision_components.py:24(recompute_base)
+  5906345    3.114    0.000    6.331    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:30(marginal_inventory_gain)
+  2688670    2.918    0.000    6.144    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/reproduction_helpers.py:29(partner_eligible)
+ 19429287    3.653    0.000    5.987    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/world.py:124(get_cell)
+   169002    0.077    0.000    5.382    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/interactions.py:39(nearby)
+   169002    0.936    0.000    5.306    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/spatial.py:135(nearby_agents_indexed)
+ 19336832    3.324    0.000    4.648    0.000 /Users/joshuagrant/.local/share/uv/python/cpython-3.13-macos-aarch64-none/lib/python3.13/enum.py:199(__get__)
+   169002    2.247    0.000    4.369    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/spatial.py:80(living_ids_in_manhattan_radius)
+  7187017    1.889    0.000    4.121    0.000 {built-in method builtins.sum}
+ 12101089    2.673    0.000    4.027    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/interactions.py:18(manhattan)
+ 53940892    3.993    0.000    3.993    0.000 {built-in method builtins.max}
+ 14466600    2.906    0.000    3.890    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:14(_food_target)
+  5632193    1.774    0.000    3.689    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:50(urgency_food)
+   117437    0.563    0.000    2.933    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/engine.py:237(_apply_action)
+      800    0.155    0.000    2.873    0.004 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/metrics.py:142(sample)
+ 11796070    2.074    0.000    2.858    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/utility_norm.py:22(saturation)
+ 25192899    2.594    0.000    2.594    0.000 {method 'get' of 'dict' objects}
+ 19429287    2.334    0.000    2.334    0.000 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/world.py:121(in_bounds)
+      800    0.880    0.001    2.320    0.003 /Users/joshuagrant/dev/anthropos/src/anthropos/simulation/metrics.py:70(spatial_clusters)
+ 33788354    2.096    0.000    2.096    0.000 {built-in method builtins.abs}
+
+

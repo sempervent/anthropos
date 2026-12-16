@@ -19,6 +19,7 @@ nav:
   - OBSERVATIO demos: development/observatio-demos.md
   - PERSPICUITAS progress: development/perspicuitas-progress.md
   - GENEALOGIA progress: development/genealogia-progress.md
+  - CELERITAS performance: development/celeritas.md
   - Deployment: deployment.md
   - Security: security.md
   - Verification: verification.md
