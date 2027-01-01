@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import bisect
 from typing import Any
 
 from anthropos.models.config import SimulationConfig, TerminationReason
+from anthropos.models.societas import ExportDetailLevel
 from anthropos.models.vita import DemographyPreset, MortalityModel
 from anthropos.simulation.agents import ActionType, Agent, DeathCause, Dispositions
 from anthropos.simulation.behavior import BehaviorEngine, CandidateAction
@@ -70,6 +72,7 @@ class Simulation:
         self.termination: TerminationReason | None = None
         self._snapshots: list[dict[str, Any]] = []
         self._pending_births: list[Agent] = []
+        self._living_ids: list[int] = []
         self._accounting = {
             "gathered_food": 0,
             "gathered_fuel": 0,
@@ -137,10 +140,19 @@ class Simulation:
             self.agents[next_id] = agent
             next_id += 1
         self.interactions.set_next_id(next_id)
+        self._living_ids = sorted(self.agents.keys())
         self._maybe_snapshot()
 
     def _living(self) -> list[Agent]:
-        return [a for a in self.agents.values() if a.alive]
+        return [self.agents[i] for i in self._living_ids]
+
+    def _register_living(self, agent_id: int) -> None:
+        bisect.insort(self._living_ids, agent_id)
+
+    def _unregister_living(self, agent_id: int) -> None:
+        idx = bisect.bisect_left(self._living_ids, agent_id)
+        if idx < len(self._living_ids) and self._living_ids[idx] == agent_id:
+            del self._living_ids[idx]
 
     def _living_positions(self) -> dict[int, tuple[int, int]]:
         return {a.id: (a.x, a.y) for a in self._living()}
@@ -161,6 +173,7 @@ class Simulation:
         agent.death_cause = cause
         agent.current_action = ActionType.NONE
         self.occupancy.remove(agent.x, agent.y, agent.id)
+        self._unregister_living(agent.id)
         self.demographics.note_death(agent, self.tick, self.config.demography)
         self.reproduction_pipeline.inc_generation(agent.generation, "deaths")
         self.events.emit(
@@ -537,7 +550,7 @@ class Simulation:
             agent.intention.clear()
 
         nearby = self.interactions.nearby(
-            self.agents, agent, seek_cfg.perception_radius
+            self.agents, agent, seek_cfg.perception_radius, self.occupancy
         )
         mutual = [
             o
@@ -581,6 +594,7 @@ class Simulation:
                         if self.config.demography.partner_seeking.enabled
                         else 0,
                     ),
+                    self.occupancy,
                 )
                 can_interact = interactions_used < cfg.interactions_per_tick
                 choice, _obs = self.behavior.evaluate(
@@ -616,6 +630,7 @@ class Simulation:
             self._apply_parental_investment(child)
             self._apply_parental_instruction(child)
             self.agents[child.id] = child
+            self._register_living(child.id)
         self._pending_births.clear()
 
     def _apply_parental_investment(self, child: Agent) -> None:
@@ -690,8 +705,12 @@ class Simulation:
                 child.learned_proficiency_fraction = frac
 
     def _maybe_snapshot(self) -> None:
-        if self.tick % self.config.run.snapshot_interval == 0:
-            self._snapshots.append(self.snapshot())
+        if self.config.run.export.detail_level == ExportDetailLevel.SUMMARY:
+            return
+        if self.tick % self.config.run.snapshot_interval != 0:
+            return
+        detailed = self.config.run.export.detail_level == ExportDetailLevel.FULL
+        self._snapshots.append(self.snapshot(detailed_agents=detailed))
 
     def step(self) -> None:
         if self.termination is not None:
@@ -700,7 +719,7 @@ class Simulation:
         self._apply_births()
         self._metabolism_phase()
         if self.config.run.stop_on_extinction and not self._living():
-            self.metrics_collector.note_events(self.events.all())
+            self.metrics_collector.note_new_events(self.events)
             self.termination = TerminationReason.EXTINCTION
             self.demographics.record_agents(self.tick, self.agents, self.config.demography)
             self.metrics_collector.sample(self.tick, self.world, self.agents)
@@ -708,7 +727,7 @@ class Simulation:
             self.tick += 1
             return
         self._activate_agents()
-        self.metrics_collector.note_events(self.events.all())
+        self.metrics_collector.note_new_events(self.events)
         self.demographics.record_agents(self.tick, self.agents, self.config.demography)
         self.metrics_collector.sample(self.tick, self.world, self.agents)
         self._maybe_snapshot()

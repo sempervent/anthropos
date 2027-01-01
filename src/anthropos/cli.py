@@ -51,7 +51,14 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def cmd_batch(args: argparse.Namespace) -> int:
     seeds = parse_seed_range(args.seeds)
-    summary = run_batch(args.scenario, seeds, args.ticks, Path(args.output), None)
+    summary = run_batch(
+        args.scenario,
+        seeds,
+        args.ticks,
+        Path(args.output),
+        None,
+        workers=max(1, args.workers),
+    )
     print(json.dumps(summary, indent=2))
     return 0
 
@@ -85,6 +92,12 @@ def main(argv: list[str] | None = None) -> int:
     p_batch.add_argument("--seeds", default="1:10")
     p_batch.add_argument("--ticks", type=int, default=500)
     p_batch.add_argument("--output", required=True)
+    p_batch.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Parallel worker processes for independent seeds (default: 1)",
+    )
     p_batch.set_defaults(func=cmd_batch)
 
     p_sc = sub.add_parser("scenarios", help="List built-in scenarios")

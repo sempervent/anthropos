@@ -9,7 +9,7 @@ from anthropos.models.config import AgentConfig, InteractionConfig
 from anthropos.simulation.agents import Agent, Dispositions
 from anthropos.simulation.demographics import DemographicsCollector, RejectionReason
 from anthropos.simulation.events import EventLog, EventType
-from anthropos.simulation.spatial import OccupancyGrid
+from anthropos.simulation.spatial import OccupancyGrid, nearby_agents_indexed
 
 if TYPE_CHECKING:
     from anthropos.simulation.rng import SimulationRNG
@@ -37,8 +37,14 @@ class InteractionEngine:
         self._next_agent_id = start
 
     def nearby(
-        self, agents: dict[int, Agent], agent: Agent, radius: int
+        self,
+        agents: dict[int, Agent],
+        agent: Agent,
+        radius: int,
+        occupancy: OccupancyGrid | None = None,
     ) -> list[Agent]:
+        if occupancy is not None:
+            return nearby_agents_indexed(agents, agent, radius, occupancy)
         out: list[Agent] = []
         for other in agents.values():
             if not other.alive:

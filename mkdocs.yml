@@ -1,7 +1,15 @@
 site_name: ANTHROPOS
-repo_url: https://github.com/joshuagrant/anthropos
+site_description: >-
+  Reproducible agent-based simulation for emergent social behavior — research
+  boundaries, seeded experiments, and observatory exports.
+site_url: https://sempervent.github.io/anthropos/
+repo_url: https://github.com/sempervent/anthropos
+repo_name: sempervent/anthropos
+edit_uri: edit/main/docs/
+
 theme:
   name: mkdocs
+
 nav:
   - Home: index.md
   - Simulation model: simulation.md
@@ -15,10 +23,15 @@ nav:
   - Phase II (SOCIETAS): societas.md
   - Phase II-B (VITA): vita.md
   - Decision utilities: decision-utilities.md
-  - STABILITAS progress: development/stabilitas-progress.md
-  - OBSERVATIO demos: development/observatio-demos.md
-  - PERSPICUITAS progress: development/perspicuitas-progress.md
-  - GENEALOGIA progress: development/genealogia-progress.md
+  - Contributor docs:
+      - STABILITAS progress: development/stabilitas-progress.md
+      - OBSERVATIO demos: development/observatio-demos.md
+      - PERSPICUITAS progress: development/perspicuitas-progress.md
+      - GENEALOGIA progress: development/genealogia-progress.md
+      - CELERITAS performance: development/celeritas.md
   - Deployment: deployment.md
   - Security: security.md
   - Verification: verification.md
+
+plugins:
+  - search

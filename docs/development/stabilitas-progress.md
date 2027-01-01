@@ -1,13 +1,12 @@
 # STABILITAS progress
 
 **Iteration 3 (OBSERVATIO):** Stage D — scientific observatory  
-**Iteration 3-B (MUNITIO):** pre-merge production hardening  
+**Iteration 3-B (MUNITIO):** production hardening  
 **Branch:** `stabilitas-iteration-3`  
 **Baseline revision:** `c92243c2a134df6b66b0e55757b903bb54d10a93`  
 **OBSERVATIO tip:** `fa4f191`  
 **MUNITIO tip:** `b1d4b20`  
-**USABILITAS:** in progress (canvas interaction + replay delivery)  
-**PR:** https://github.com/sempervent/anthropos/pull/2  
+**USABILITAS:** canvas interaction and replay delivery
 
 ## MUNITIO checkpoints
 
@@ -36,10 +35,9 @@ Recorded under `experiments/digest-baseline/simulation_digests.json` via `script
 RUN_PRODUCTION_E2E=1 ./scripts/verify-container.sh
 ```
 
-### Next executable action
+### Optional follow-up
 
-1. User review of PR #2 (do not merge from agent).
-2. Optional: run `docker buildx bake arm64` / `amd64` release targets and record cross-arch image sizes.
+Run `docker buildx bake arm64` / `amd64` release targets and record cross-arch image sizes.
 
 ## OBSERVATIO (D1–D7)
 

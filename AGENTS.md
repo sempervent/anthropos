@@ -44,6 +44,13 @@ Add invariant tests for determinism, conservation laws, and API validation. Do n
 - Representative campaign: `uv run python scripts/vita_campaign.py`.
 - See `docs/vita.md` for drive equations, legacy compatibility, and campaign methodology.
 
+## Performance (CELERITAS)
+
+- Benchmarks: `uv run python scripts/benchmark_simulation.py`
+- Profiling: `uv run python scripts/profile_simulation.py`
+- Parallel batches: `uv run anthropos batch --workers N` (independent seeds only)
+- See `docs/development/celeritas.md`
+
 ## Lineage (GENEALOGIA)
 
 - `deterministic.life_history` registry (schema `1.0`) is authoritative for identity, birth/death, and genealogy when replay frames omit deceased agents.
