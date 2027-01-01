@@ -20,7 +20,7 @@ Before claiming production readiness:
 
 ## Documentation site
 
-The public documentation URL is `https://sempervent.github.io/anthropos/`. That site is not currently available; a request to the public root returns HTTP 404.
+The public documentation URL is `https://sempervent.github.io/anthropos/`. GitHub Pages is configured for this repository with a workflow build. The Pages workflow in `.github/workflows/pages.yml` runs `mkdocs build --strict` and publishes the `site/` artifact on push to `main`. Pull requests build the same site for review and do not deploy. Publication from `main` happens after this workflow is on the default branch.
 
 Preview the documentation locally:
 
@@ -35,7 +35,7 @@ The build writes static files under `site/`, including `site/index.html`. To bro
 uv run mkdocs serve
 ```
 
-Open the URL printed by `mkdocs serve` (default `http://127.0.0.1:8000`).
+Open the URL printed by `mkdocs serve` (default `http://127.0.0.1:8000`). GitHub project Pages serves the same tree under `/anthropos/`.
 
 ## Cross-links
 
