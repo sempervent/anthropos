@@ -33,7 +33,7 @@ Inspect `experiments/baseline-42/` for configuration, termination reason, and me
 - [Simulation model](simulation.md) — ticks, state, and invariants.
 - [Limitations](limitations.md) — caps, extinction, and uncertainty.
 - [Experiments](experiments.md) — scenarios and export formats.
-- [Deployment](deployment.md) — local and container paths (**Pages publishing requires owner authorization**).
+- [Deployment](deployment.md) — local runs, containers, and documentation preview.
 
 ## Parent site
 

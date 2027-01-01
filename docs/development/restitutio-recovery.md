@@ -32,7 +32,7 @@ Verify: `./scripts/restitutio-matrix.sh` with `ANTHROPOS_E2E_BASE_URL` pointing 
 - Summary export skips in-run replay snapshots; `anthropos batch --workers N` for parallel independent seeds.
 - Benchmarks: `scripts/benchmark_simulation.py`, `experiments/celeritas-benchmark/`.
 
-## GENEALOGIA (PR #4, merged)
+## GENEALOGIA
 
 - **Life-history registry** in exports; compact replay includes death-tick frames for deceased agents.
 - **Observatory** historical vs full-history modes, bounded lineage graph, founder overlap semantics documented.

@@ -18,17 +18,24 @@ Before claiming production readiness:
 ./scripts/verify-container.sh
 ```
 
-## GitHub Pages (project site)
+## Documentation site
 
-The expected public URL is `https://sempervent.github.io/anthropos/` when Pages is enabled for this repository.
+The public documentation URL is `https://sempervent.github.io/anthropos/`. That site is not currently available; a request to the public root returns HTTP 404.
 
-**Do not change Pages settings or deploy workflows without owner authorization.** To preview documentation locally:
+Preview the documentation locally:
 
 ```bash
+uv sync --locked --extra dev
 uv run mkdocs build --strict
 ```
 
-The build artifact is `site/index.html`. If the live root returns 404, inspect repository **Settings → Pages** (source branch, `/docs` vs Actions artifact) before publishing.
+The build writes static files under `site/`, including `site/index.html`. To browse the same pages in a local server:
+
+```bash
+uv run mkdocs serve
+```
+
+Open the URL printed by `mkdocs serve` (default `http://127.0.0.1:8000`).
 
 ## Cross-links
 
